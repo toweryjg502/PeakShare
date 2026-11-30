@@ -85,11 +85,14 @@
     {% endif %}
 
     {% if b.rental_status == 'ready' or b.rental_status == 'picked_up' or b.rental_status == 'returned' %}
-        <form method="post" action="{% url 'booking_rental_action' b.pk 'dispute' %}">
-            {% csrf_token %}
-            <label>What’s the issue? {{ dispute_form.reason }}</label>
-            <button type="submit" class="secondary">Flag an issue</button>
-        </form>
+        <details class="issue-report">
+            <summary>Flag an issue</summary>
+            <form method="post" action="{% url 'booking_rental_action' b.pk 'dispute' %}">
+                {% csrf_token %}
+                <label>What’s the issue? {{ dispute_form.reason }}</label>
+                <button type="submit" class="secondary">Submit issue</button>
+            </form>
+        </details>
     {% endif %}
     {% if b.rental_status == 'completed' or b.rental_status == 'disputed' %}
         <div class="condition-photos">

@@ -5,14 +5,45 @@
 
 <div class="card form-card">
     <h1>{{ heading|default:"List an Item" }}</h1>
+    <p class="muted">PeakShare focuses on skis, snowboards, boots, and related winter sports gear. For snowboard listings, enter length and boot size to calculate a fit estimate automatically.</p>
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
         {% if price_guidance %}<p id="price-guidance" class="muted" aria-live="polite">Suggested starting price is based on the average active listing in the selected category and adjusted for condition. You choose the final price.</p>{{ price_guidance|json_script:"price-guidance-data" }}{% endif %}
         {% if suggested_price %}<p class="muted">Suggested starting price for this category and condition: <strong>${{ suggested_price }}/day</strong>. You choose the final price.</p>{% endif %}
         {{ form.as_p }}
+        <p id="fit-estimate" class="muted" aria-live="polite">Enter a snowboard length to estimate rider height and weight. Boot size gives a separate width reminder.</p>
+        <p class="muted">These are rough estimates based on a 160 cm reference (5'9"–6'3", 155–215 lb), not a manufacturer size chart. Exact model, shape, rider style, and board waist width matter. See <a href="https://www.burton.com/en-us/blogs/the-burton-blog/snowboard-buying-guide">Burton's snowboard buying guide</a>.</p>
         <button type="submit">{{ submit_label|default:"Create Listing" }}</button>
     </form>
 </div>
+<script>
+(() => {
+    const length = document.getElementById('id_equipment_length_cm');
+    const boot = document.getElementById('id_boot_size_us');
+    const output = document.getElementById('fit-estimate');
+    const feetInches = cm => {
+        const total = Math.round(cm / 2.54);
+        return `${Math.floor(total / 12)}'${total % 12}"`;
+    };
+    function update() {
+        const cm = Number(length.value);
+        const size = Number(boot.value);
+        if (cm) {
+            const width = size >= 12
+                ? 'Large boots: check waist width and consider a wide board.'
+                : size >= 10.5
+                    ? 'Boot size is near the upper end for many standard boards; check waist width and consider mid-wide or wide.'
+                    : size > 0 ? 'Confirm boot overhang and binding fit with the board or binding maker.' : 'Enter boot size for a width reminder.';
+            output.textContent = `Estimated fit: ${feetInches(cm + 15)}–${feetInches(cm + 30)} tall, ${cm - 5}–${cm + 55} lb. ${width}`;
+        } else {
+            output.textContent = 'Enter a snowboard length to estimate rider height and weight. Boot size gives a separate width reminder.';
+        }
+    }
+    length.addEventListener('input', update);
+    boot.addEventListener('input', update);
+    update();
+})();
+</script>
 {% if price_guidance %}
 <script>
 (() => {

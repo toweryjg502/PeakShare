@@ -43,6 +43,26 @@ class Item(models.Model):
         blank=True,
         help_text='Where and when the renter can pick up and drop off.',
     )
+    equipment_length_cm = models.PositiveSmallIntegerField(
+        null=True, blank=True, help_text='Ski or snowboard length in centimeters.'
+    )
+    boot_size_us = models.DecimalField(
+        max_digits=4, decimal_places=1, null=True, blank=True,
+        help_text='US boot size, if boots are included.',
+    )
+    rider_height_min_cm = models.PositiveSmallIntegerField(
+        null=True, blank=True, help_text='Internal estimate, stored in centimeters; display to users in feet and inches.'
+    )
+    rider_height_max_cm = models.PositiveSmallIntegerField(
+        null=True, blank=True, help_text='Internal estimate, stored in centimeters; display to users in feet and inches.'
+    )
+    rider_weight_min_lb = models.DecimalField(
+        max_digits=5, decimal_places=1, null=True, blank=True,
+        help_text='Optional recommended rider weight range, in pounds.',
+    )
+    rider_weight_max_lb = models.DecimalField(
+        max_digits=5, decimal_places=1, null=True, blank=True,
+    )
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -52,6 +72,21 @@ class Item(models.Model):
 
     def __str__(self):
         return f'{self.title} (${self.daily_price}/day)'
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        errors = {}
+        if self.equipment_length_cm is not None and not 80 <= self.equipment_length_cm <= 220:
+            errors['equipment_length_cm'] = 'Enter a snowboard length between 80 and 220 cm.'
+        if self.boot_size_us is not None and not 1 <= self.boot_size_us <= 20:
+            errors['boot_size_us'] = 'Enter a US boot size between 1 and 20.'
+        if self.rider_height_min_cm and self.rider_height_max_cm and self.rider_height_min_cm > self.rider_height_max_cm:
+            errors['rider_height_max_cm'] = 'Maximum height must be at least the minimum height.'
+        if self.rider_weight_min_lb and self.rider_weight_max_lb and self.rider_weight_min_lb > self.rider_weight_max_lb:
+            errors['rider_weight_max_lb'] = 'Maximum weight must be at least the minimum weight.'
+        if errors:
+            raise ValidationError(errors)
 
 
 class ItemPhoto(models.Model):

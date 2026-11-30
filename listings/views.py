@@ -1,7 +1,7 @@
 from django.contrib import messages
 from decimal import Decimal, InvalidOperation
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Avg, Count, F, Q
 from django.db.models import Avg
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -12,6 +12,7 @@ from accounts.decorators import verified_required
 
 from .forms import ItemEditForm, ItemForm
 from .models import Category, Item, ItemPhoto
+from .fit import snowboard_boot_note
 
 from bookings.availability import unavailable_ranges
 
@@ -20,6 +21,16 @@ def item_list(request):
         Item.objects.filter(is_active=True)
         .select_related('category')
         .prefetch_related('photos')
+        .annotate(
+            lender_rating=Avg(
+                'owner__received_reviews__rating',
+                filter=Q(owner__received_reviews__booking__item__owner_id=F('owner_id')),
+            ),
+            lender_review_count=Count(
+                'owner__received_reviews',
+                filter=Q(owner__received_reviews__booking__item__owner_id=F('owner_id')),
+            ),
+        )
     )
     selected_category = None
     query = request.GET.get('q', '').strip()
@@ -103,6 +114,7 @@ def item_detail(request, pk):
         raise Http404
     return render(request, 'listings/item_detail.html', {
         'item': item,
+        'snowboard_boot_note': snowboard_boot_note(item.boot_size_us),
         'unavailable': unavailable_ranges(item),
         'owner_reviews': item.owner.received_reviews.filter(
             reviewer__isnull=False

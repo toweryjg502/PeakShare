@@ -2,6 +2,7 @@ from django import forms
 from django.utils.html import format_html
 
 from .models import Item, ItemPhoto
+from .fit import estimate_snowboard_fit
 
 MAX_PHOTO_MB = 5
 
@@ -36,6 +37,14 @@ class MultipleImageField(forms.ImageField):
 
 
 class ItemForm(forms.ModelForm):
+    equipment_length_cm = forms.IntegerField(
+        required=False, min_value=80, max_value=220,
+        label='Snowboard length (cm)',
+    )
+    boot_size_us = forms.DecimalField(
+        required=False, min_value=1, max_value=20, decimal_places=1,
+        label='Boot size used for board fit (US)',
+    )
     photos = MultipleImageField(
         help_text=f'Upload 1 to {Item.MAX_PHOTOS} photos (hold Ctrl or Cmd to select several). '
                   f'The first one is the cover image.',
@@ -45,8 +54,33 @@ class ItemForm(forms.ModelForm):
         model = Item
         fields = (
             'category', 'title', 'description', 'daily_price',
-            'condition', 'pickup_instructions',
+            'condition', 'pickup_instructions', 'equipment_length_cm', 'boot_size_us',
         )
+
+        labels = {
+            'equipment_length_cm': 'Snowboard length (cm)',
+        }
+
+        help_texts = {
+            'equipment_length_cm': 'Enter for a snowboard to fill the estimate below automatically. Leave blank for skis and other gear.',
+        }
+
+    def clean(self):
+        cleaned = super().clean()
+        length = cleaned.get('equipment_length_cm')
+        boot_size = cleaned.get('boot_size_us')
+        estimate = estimate_snowboard_fit(length, boot_size)
+        if estimate:
+            self.instance.rider_height_min_cm = estimate['height_min_cm']
+            self.instance.rider_height_max_cm = estimate['height_max_cm']
+            self.instance.rider_weight_min_lb = estimate['weight_min_lb']
+            self.instance.rider_weight_max_lb = estimate['weight_max_lb']
+        else:
+            self.instance.rider_height_min_cm = None
+            self.instance.rider_height_max_cm = None
+            self.instance.rider_weight_min_lb = None
+            self.instance.rider_weight_max_lb = None
+        return cleaned
 
     def clean_photos(self):
         photos = self.cleaned_data['photos']
@@ -86,13 +120,19 @@ class ItemEditForm(forms.ModelForm):
         # Only this listing's own photos can be removed
         self.fields['remove_photos'].queryset = self.instance.photos.all()
 
-    def clean_new_photos(self):
-        photos = self.cleaned_data.get('new_photos') or []
-        validate_photo_sizes(photos)
-        return photos
-
     def clean(self):
         cleaned = super().clean()
+        estimate = estimate_snowboard_fit(cleaned.get('equipment_length_cm'), cleaned.get('boot_size_us'))
+        if estimate:
+            self.instance.rider_height_min_cm = estimate['height_min_cm']
+            self.instance.rider_height_max_cm = estimate['height_max_cm']
+            self.instance.rider_weight_min_lb = estimate['weight_min_lb']
+            self.instance.rider_weight_max_lb = estimate['weight_max_lb']
+        else:
+            self.instance.rider_height_min_cm = None
+            self.instance.rider_height_max_cm = None
+            self.instance.rider_weight_min_lb = None
+            self.instance.rider_weight_max_lb = None
         if 'new_photos' in cleaned and 'remove_photos' in cleaned:
             remaining = (
                 self.instance.photos.count()
@@ -107,3 +147,8 @@ class ItemEditForm(forms.ModelForm):
                     f'Remove some or upload fewer.'
                 )
         return cleaned
+
+    def clean_new_photos(self):
+        photos = self.cleaned_data.get('new_photos') or []
+        validate_photo_sizes(photos)
+        return photos

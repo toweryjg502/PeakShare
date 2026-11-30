@@ -140,6 +140,7 @@ button.secondary, .button.secondary {
 }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
 .grid .card { padding: 0; overflow: hidden; margin: 0; }
+.about-grid .card { padding: 1rem 1.25rem; }
 .card-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--border); }
 .card-photo.empty { display: flex; align-items: center; justify-content: center; color: var(--muted); }
 .card-body { padding: .75rem 1rem 1rem; }
@@ -163,6 +164,10 @@ button.secondary, .button.secondary {
 .cancel-panel { margin: .75rem 0; }
 .cancel-panel summary { cursor: pointer; color: var(--link); }
 .cancel-panel form { margin-top: .5rem; max-width: 32rem; }
+.issue-report { margin-top: .75rem; }
+.issue-report summary { cursor: pointer; color: var(--link); font-size: .9rem; }
+.issue-report form { margin-top: .5rem; max-width: 28rem; }
+.issue-report textarea { resize: vertical; }
 
 /* ---------- Badges ---------- */
 .badge {

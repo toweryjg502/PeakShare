@@ -2,7 +2,7 @@
 
 # 🏔️ PeakShare
 
-### Peer-to-peer outdoor gear rentals for the App State community
+### Peer-to-peer ski and snowboard rentals for the App State community
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white)
@@ -18,14 +18,14 @@
 
 ## About
 
-Outdoor recreation in the Blue Ridge Mountains can be expensive, while useful gear often sits unused in closets and storage units. PeakShare is a campus-focused marketplace concept that helps community members rent outdoor equipment from one another.
+Skiing and snowboarding can be expensive, while useful gear often sits unused in closets and storage units. PeakShare is a campus-focused marketplace concept that helps Appalachian State community members rent skis, snowboards, boots, and related winter sports equipment from one another. The project scope is limited to winter sports gear.
 
 Lenders can list gear and set availability. Renters can browse listings, request dates, and pay through a Stripe test-mode checkout flow. The project is being developed as an MVP and is not ready for public, live-payment use.
 
 ## Features
 
 - **Campus accounts:** registration restricted to `@appstate.edu` email addresses, with single-use verification links.
-- **Gear listings:** categories, descriptions, daily prices, condition, pickup instructions, and listing photos.
+- **Winter gear listings:** categories, descriptions, daily prices, condition, pickup instructions, photos, equipment length, boot size, and optional rider fit ranges.
 - **Browse and search:** filter by keyword, category, condition, price range, and availability dates; sort by newest, price, or title.
 - **Booking and availability:** date requests, lender approval, blackout dates, and conflict checks.
 - **Stripe Connect test flow:** lender onboarding, card checkout, webhook payment updates, and lender transfers after both sides confirm return.
@@ -35,6 +35,8 @@ Lenders can list gear and set availability. Renters can browse listings, request
 - **Price guidance:** listing forms suggest a starting price using active listings in the category and the item condition. The lender sets the final price.
 - **Admin:** Django admin pages for listings, bookings, condition photos, alerts, reviews, and disputes.
 - **Rental terms acknowledgment:** booking requests record acceptance of the displayed rental terms. This is not a legal liability waiver.
+- **Fit details:** renters provide height in feet and inches, weight, and US shoe size with a request; lenders can compare these with listing fit details. Fit guidance is not a guarantee of suitability.
+- **Snowboard fit estimate:** listing length generates a rough rider height and weight range, while US boot size generates a board-width reminder. Model-specific manufacturer charts take precedence.
 
 ## Tech stack
 

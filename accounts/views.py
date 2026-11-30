@@ -10,6 +10,8 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.views.decorators.http import require_POST
 
+from listings.models import Item
+
 from . import stripe_connect
 from .decorators import verified_required
 from .forms import StudentRegistrationForm
@@ -87,7 +89,8 @@ def resend_verification_view(request):
 
 @login_required
 def profile_view(request):
-    return render(request, 'accounts/profile.html')
+    items = Item.objects.filter(owner=request.user).select_related('category').prefetch_related('photos')
+    return render(request, 'accounts/profile.html', {'my_listings': items})
 
 
 # ---------------------------------------------------------------------------

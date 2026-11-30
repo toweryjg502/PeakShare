@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.utils.html import format_html
 
 from .models import BlackoutDate, Booking, BookingAlert, BookingReview, ConditionPhoto
+from listings.templatetags.height_format import feet_inches
 
 
 class ConditionPhotoInline(admin.TabularInline):
@@ -38,6 +39,14 @@ class BookingAdmin(admin.ModelAdmin):
     )
     inlines = (ConditionPhotoInline,)
     list_select_related = ('item', 'renter', 'dispute_reported_by', 'cancelled_by')
+    exclude = ('renter_height_cm',)
+    readonly_fields = ('renter_height_display',)
+
+    @admin.display(description='Renter height')
+    def renter_height_display(self, obj):
+        if obj is None:
+            return '—'
+        return feet_inches(obj.renter_height_cm)
 
     @admin.display(description='Dispute reason')
     def dispute_summary(self, obj):

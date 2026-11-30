@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load height_format %}
 {% block title %}{{ item.title }}{% endblock %}
 {% block content %}
 <p><a href="{% url 'item_list' %}">&larr; Back to browse</a></p>
@@ -41,6 +42,15 @@
     <p class="price">${{ item.daily_price }}/day</p>
     <p><strong>Category:</strong> {{ item.category.name }}</p>
     <p><strong>Condition:</strong> {{ item.get_condition_display }}</p>
+    {% if item.equipment_length_cm or item.boot_size_us or item.rider_height_min_cm or item.rider_height_max_cm or item.rider_weight_min_lb or item.rider_weight_max_lb %}
+        <h3>Fit and equipment details</h3>
+        {% if item.equipment_length_cm %}<p><strong>Length:</strong> {{ item.equipment_length_cm }} cm</p>{% endif %}
+        {% if item.boot_size_us %}<p><strong>Included boot size:</strong> US {{ item.boot_size_us }}</p>{% endif %}
+        {% if item.rider_height_min_cm or item.rider_height_max_cm %}<p><strong>Recommended height:</strong> {{ item.rider_height_min_cm|feet_inches }}–{{ item.rider_height_max_cm|feet_inches }}</p>{% endif %}
+        {% if item.rider_weight_min_lb or item.rider_weight_max_lb %}<p><strong>Recommended weight:</strong> {{ item.rider_weight_min_lb|default:'—' }}–{{ item.rider_weight_max_lb|default:'—' }} lb</p>{% endif %}
+        <p>{{ snowboard_boot_note }}</p>
+        <p class="muted">Height and weight are estimates based on board length; boot size informs width guidance. Confirm fit against the exact board model and its manufacturer chart before booking.</p>
+    {% endif %}
     <p><strong>Lender:</strong> {{ item.owner.first_name|default:item.owner.username }}</p>
 </div>
 

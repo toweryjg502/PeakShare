@@ -47,6 +47,14 @@
                 <h3><a href="{% url 'item_detail' item.pk %}">{{ item.title }}</a></h3>
                 <p class="price">${{ item.daily_price }}/day</p>
                 <p class="muted">{{ item.category.name }} &middot; {{ item.get_condition_display }}</p>
+                <p class="lender-rating">
+                    {% if item.lender_rating %}
+                        <span aria-label="{{ item.lender_rating|floatformat:1 }} out of 5 stars">★ {{ item.lender_rating|floatformat:1 }}/5</span>
+                        <span class="muted">({{ item.lender_review_count }} review{{ item.lender_review_count|pluralize }})</span>
+                    {% else %}
+                        <span class="muted">No lender reviews yet</span>
+                    {% endif %}
+                </p>
             </div>
         </div>
     {% endfor %}

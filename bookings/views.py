@@ -13,6 +13,7 @@ from django.conf import settings
 
 from accounts.decorators import verified_required
 from listings.models import Item
+from listings.fit import snowboard_boot_note
 
 from .availability import is_available
 from .forms import (
@@ -50,6 +51,7 @@ def booking_request(request, item_pk):
     return render(request, 'bookings/booking_form.html', {
         'form': form,
         'item': item,
+        'snowboard_boot_note': snowboard_boot_note(item.boot_size_us),
         'max_days': Booking.MAX_DAYS,
     })
 
@@ -98,7 +100,9 @@ def my_bookings(request):
 @require_POST
 def booking_review(request, pk):
     booking = _booking_for_participant(request, pk)
-    if booking.rental_status != Booking.RentalStatus.COMPLETED:
+    if booking.rental_status not in (
+        Booking.RentalStatus.RETURNED, Booking.RentalStatus.COMPLETED
+    ):
         messages.error(request, 'Reviews are available after both sides confirm the return.')
         return redirect('my_bookings')
     form = BookingReviewForm(request.POST)
@@ -434,7 +438,24 @@ def booking_checkout(request, pk):
                 if existing.status == 'open' and existing.url:
                     return redirect(existing.url)
                 if existing.status == 'complete':
-                    messages.info(request, 'Payment confirmation is still processing.')
+                    # The browser can return from Checkout before Stripe's webhook
+                    # reaches this app (or when the local listener is not running).
+                    # Reconcile a completed, paid session here so the booking does
+                    # not remain pending indefinitely.
+                    payment_intent = existing.payment_intent
+                    if hasattr(payment_intent, 'id'):
+                        payment_intent = payment_intent.id
+                    if existing.payment_status == 'paid':
+                        booking.payment_status = Booking.PaymentStatus.PAID
+                        booking.stripe_payment_intent_id = payment_intent or ''
+                        booking.rental_status = Booking.RentalStatus.READY
+                        booking.save(update_fields=[
+                            'payment_status', 'stripe_payment_intent_id',
+                            'rental_status', 'updated_at',
+                        ])
+                        messages.success(request, 'Payment received. Your booking is ready.')
+                    else:
+                        messages.info(request, 'Payment confirmation is still processing.')
                     return redirect('my_bookings')
 
             session = create_checkout_session(request, booking)

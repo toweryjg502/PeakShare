@@ -5,13 +5,28 @@ from .availability import is_available
 from .models import BlackoutDate, Booking, ConditionPhoto
 
 class BookingRequestForm(forms.ModelForm):
+    renter_height_feet = forms.IntegerField(min_value=3, max_value=8, label='Height (feet)')
+    renter_height_inches = forms.IntegerField(min_value=0, max_value=11, label='Additional inches')
+    renter_weight_lb = forms.DecimalField(min_value=50, max_value=500, decimal_places=1, label='Your weight (lb)')
+    renter_shoe_size_us = forms.DecimalField(min_value=1, max_value=20, decimal_places=1, label='Your shoe size (US)')
     agreement = forms.BooleanField(
         required=True,
         label='I agree to the PeakShare rental terms shown above and will return the gear as agreed.',
     )
     class Meta:
         model = Booking
-        fields = ('start_date', 'end_date')
+        fields = (
+            'start_date', 'end_date', 'renter_height_feet', 'renter_height_inches',
+            'renter_weight_lb', 'renter_shoe_size_us',
+        )
+        labels = {
+            'renter_weight_lb': 'Your weight (lb)',
+            'renter_shoe_size_us': 'Your shoe size (US)',
+        }
+        help_texts = {
+            'renter_weight_lb': 'Shared with the lender to help discuss ski or snowboard fit.',
+            'renter_shoe_size_us': 'Shared with the lender to check boot fit. Enter a half size if needed.',
+        }
         widgets = {
             'start_date': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
             'end_date': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
@@ -21,8 +36,35 @@ class BookingRequestForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.item = item
 
+    def save(self, commit=True):
+        booking = super().save(commit=False)
+        booking.renter_height_cm = self.renter_height_cm
+        if commit:
+            booking.save()
+            self.save_m2m()
+        return booking
+
+    def clean_renter_weight_lb(self):
+        value = self.cleaned_data.get('renter_weight_lb')
+        if value is not None and not 50 <= value <= 500:
+            raise forms.ValidationError('Enter a weight between 50 and 500 lb.')
+        return value
+
+    def clean_renter_shoe_size_us(self):
+        value = self.cleaned_data.get('renter_shoe_size_us')
+        if value is not None and not 1 <= value <= 20:
+            raise forms.ValidationError('Enter a US shoe size between 1 and 20.')
+        return value
+
     def clean(self):
         cleaned = super().clean()
+        feet = cleaned.get('renter_height_feet')
+        inches = cleaned.get('renter_height_inches')
+        if feet is not None and inches is not None:
+            total_inches = feet * 12 + inches
+            if not 36 <= total_inches <= 107:
+                raise forms.ValidationError('Enter a height between 3 feet and 8 feet 11 inches.')
+            self.renter_height_cm = round(total_inches * 2.54)
         start = cleaned.get('start_date')
         end = cleaned.get('end_date')
         # If a date is missing or end < start, the field errors / model clean report it
@@ -87,7 +129,7 @@ class DisputeForm(forms.Form):
     reason = forms.CharField(
         max_length=500,
         widget=forms.Textarea(attrs={
-            'rows': 3,
+            'rows': 2,
             'placeholder': 'Briefly describe the issue (up to 500 characters).',
         }),
     )

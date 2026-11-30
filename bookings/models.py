@@ -42,6 +42,9 @@ class Booking(models.Model):
     )
     start_date = models.DateField()
     end_date = models.DateField(help_text='Last day you will have the item (inclusive).')
+    renter_height_cm = models.PositiveSmallIntegerField(null=True, blank=True)
+    renter_weight_lb = models.DecimalField(max_digits=5, decimal_places=1, null=True, blank=True)
+    renter_shoe_size_us = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
     status = models.CharField(
         max_length=10, choices=Status.choices, default=Status.PENDING
     )
