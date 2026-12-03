@@ -95,6 +95,20 @@ To create a Django admin account, run `python manage.py createsuperuser` and vis
 
 The app uses a local SQLite database unless `DATABASE_URL` is set. A new local database does not include accounts or records from another computer. Keep `.env` and any database credentials private; `.env` is excluded from Git.
 
+## Production configuration (not yet deployed)
+
+Production settings default to HTTPS redirects and secure session/CSRF cookies when `DEBUG=False`. Before deploying, configure the environment with a strong `SECRET_KEY`, `DEBUG=False`, the production `ALLOWED_HOSTS`, a persistent PostgreSQL `DATABASE_URL`, and the public site origin in `CSRF_TRUSTED_ORIGINS` (include the scheme, such as `https://peakshare.example`). Keep Stripe keys in test mode until payment handling and marketplace terms are approved.
+
+Configure outbound mail with `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`, and either `EMAIL_USE_TLS=True` or `EMAIL_USE_SSL=True` as required by the provider. In development, the console email backend remains the default. Configure persistent `MEDIA_ROOT` storage before launch; user-uploaded photos must survive application restarts and deployments. Set `STATIC_ROOT` and run `python manage.py collectstatic` as part of deployment.
+
+`SECURE_HSTS_SECONDS` defaults to `0`. Enable HSTS only after HTTPS works reliably for the production domain; use `SECURE_HSTS_INCLUDE_SUBDOMAINS` or `SECURE_HSTS_PRELOAD` only after confirming every affected host is HTTPS-ready. Set `TRUST_PROXY_SSL_HEADER=True` only when the trusted reverse proxy overwrites `X-Forwarded-Proto`. Run `python manage.py check --deploy` against the actual production environment before launch.
+
+## Deploy the class demo to Render
+
+The repository includes a `render.yaml` Blueprint for a free Django web service. In Render, create a **Blueprint** from the GitHub repository containing this file and provide the Neon `DATABASE_URL` when prompted. After deployment, set `STRIPE_PUBLISHABLE_KEY` and `STRIPE_SECRET_KEY` to test-mode values in the service's Environment settings. Create a test-mode Stripe webhook for `https://<your-service>.onrender.com/bookings/stripe/webhook/` with the events listed in the Stripe testing instructions above, then add its `whsec_...` signing secret as `STRIPE_WEBHOOK_SECRET` in Render. Keep the email backend on the console for the demo; verification links will be visible in the service logs.
+
+Before relying on listing or handoff photo uploads, integrate Cloudinary. Render's free service uses an ephemeral filesystem, so local media uploads are temporary. The first request after the service has been idle can also take about a minute because the free instance sleeps.
+
 ## Test Stripe checkout
 
 Stripe checkout is optional for running the site. Use test-mode credentials only while developing.
@@ -139,12 +153,18 @@ Security deposits are not part of the launch plan. The app does not yet provide 
 - Dispute flagging and admin review
 - Dual-sided reviews and category-based price suggestions
 
-### Remaining before a public launch
+### Remaining before the class demonstration
 
-- Draft clear marketplace terms for the launch model, including PeakShare's role, renter and lender responsibilities, listing accuracy, payment and payout timing, cancellation and refund rules, pickup and return evidence, damage/loss/late-return reporting, dispute review, and prohibited conduct. Replace the current basic rental guidance acknowledgment with a versioned terms acceptance flow. Have the terms and any liability language reviewed by qualified counsel and the university before launch; do not describe the acknowledgment as a liability waiver unless that language has been approved.
-- Complete exceptional payment handling: record and surface failed or pending refunds, provide an admin retry/reconciliation process, and define a documented review and resolution path for claims raised after pickup or lender payout. Make the limits of any reversal or recovery clear to both parties.
-- Prepare production infrastructure: choose hosting and a domain, configure production database and secrets, HTTPS and Django security settings, production email delivery, persistent media storage and backups, logging/monitoring, and a deployment/rollback process. Validate Stripe webhook delivery and keep live payments disabled until payment handling and terms are approved. Work through provider accounts, credentials, and launch decisions with the project owner.
-- Seed listings and test the full renter/lender journey with the campus community
+- Deploy the demo to a Django host and configure its environment variables, HTTPS, static files, Neon connection, and Cloudinary storage. The current code still uses local Django image fields, so Cloudinary must be integrated before relying on hosted photo uploads.
+- Keep Stripe in test mode. Configure the public test webhook endpoint, use test accounts/cards, and verify checkout, cancellation/refund, pickup/return, dispute, and payout scenarios without moving real money.
+- Configure an email provider for account verification, or plan how demo accounts will be verified if using the local console email backend.
+- Seed representative listings and demo accounts, then rehearse the full renter/lender journey before presenting.
+
+### Deferred unless PeakShare becomes a real public marketplace
+
+- Draft and review complete marketplace terms and any liability language with qualified counsel and the university. The current acknowledgment is basic rental guidance and should not be represented as a liability waiver.
+- Finish policy and operational decisions for claims after pickup or lender payout, including how administrators communicate outcomes and handle any refund or transfer recovery. Current tooling records claims and admin review but does not automatically reverse a lender transfer.
+- Configure live payment credentials and the full production operations plan, including paid hosting as needed, backups, monitoring, incident response, and deployment rollback. Do not accept real payments until these items and the applicable terms have been reviewed.
 
 ### Out of scope for the current MVP
 

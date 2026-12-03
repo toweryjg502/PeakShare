@@ -310,11 +310,8 @@ def booking_rental_action(request, pk, action):
         ).get(pk=booking.pk)
         is_lender = booking.item.owner_id == request.user.pk
         if action == 'dispute':
-            if booking.rental_status in (
-                Booking.RentalStatus.COMPLETED, Booking.RentalStatus.DISPUTED
-            ) or booking.payout_status in (
-                Booking.PayoutStatus.PROCESSING, Booking.PayoutStatus.TRANSFERRED
-            ):
+            if (booking.rental_status == Booking.RentalStatus.DISPUTED
+                    or booking.payout_status == Booking.PayoutStatus.PROCESSING):
                 messages.error(request, 'A dispute can no longer be opened for this booking.')
             else:
                 booking.dispute_previous_status = booking.rental_status
@@ -322,9 +319,15 @@ def booking_rental_action(request, pk, action):
                 booking.dispute_reason = dispute_form.cleaned_data['reason']
                 booking.dispute_reported_by = request.user
                 booking.disputed_at = timezone.now()
+                booking.dispute_review_status = Booking.DisputeReviewStatus.OPEN
+                booking.dispute_resolution_notes = ''
+                booking.dispute_resolved_at = None
+                booking.dispute_resolved_by = None
                 booking.save(update_fields=[
                     'dispute_previous_status', 'rental_status', 'dispute_reason',
-                    'dispute_reported_by', 'disputed_at', 'updated_at',
+                    'dispute_reported_by', 'disputed_at', 'dispute_review_status',
+                    'dispute_resolution_notes', 'dispute_resolved_at',
+                    'dispute_resolved_by', 'updated_at',
                 ])
                 other_party = booking.item.owner if request.user.pk == booking.renter_id else booking.renter
                 reporter_name = request.user.get_full_name() or request.user.get_username()
@@ -334,10 +337,16 @@ def booking_rental_action(request, pk, action):
                     kind=BookingAlert.Kind.DISPUTE,
                     message=(
                         f'{reporter_name} flagged an issue with {booking.item.title}. '
-                        'The lender transfer is on hold.'
+                        + ('The lender transfer is on hold.'
+                           if booking.payout_status != Booking.PayoutStatus.TRANSFERRED
+                           else 'The lender transfer was already sent; admin review is required.')
                     )[:320],
                 )
-                messages.success(request, 'Dispute flagged. The lender transfer is on hold.')
+                messages.success(
+                    request,
+                    'Issue flagged for admin review.' if booking.payout_status == Booking.PayoutStatus.TRANSFERRED
+                    else 'Dispute flagged. The lender transfer is on hold.',
+                )
         else:
             stage_status, renter_field, lender_field, required_photo_stage = (
                 (Booking.RentalStatus.READY, 'pickup_renter_confirmed_at',
@@ -699,16 +708,35 @@ def booking_action(request, pk, action):
                         'A refund could not be started because payment details are unavailable. Contact support.',
                     )
                 else:
+                    booking.refund_attempt_count += 1
+                    booking.refund_last_attempt_at = timezone.now()
+                    booking.refund_last_error = ''
+                    booking.save(update_fields=[
+                        'refund_attempt_count', 'refund_last_attempt_at',
+                        'refund_last_error', 'updated_at',
+                    ])
                     try:
                         stripe.api_key = settings.STRIPE_SECRET_KEY
-                        refund = stripe.Refund.create(
-                            payment_intent=booking.stripe_payment_intent_id,
-                            reason='requested_by_customer',
-                            metadata={'booking_id': str(booking.pk)},
-                            idempotency_key=f'peakshare_booking_{booking.pk}_full_refund',
+                        # A prior request may have reached Stripe even if our
+                        # connection failed. Reconcile before creating another.
+                        existing = stripe.Refund.list(
+                            payment_intent=booking.stripe_payment_intent_id, limit=100
                         )
+                        refund = next((r for r in existing.data if r.status != 'failed'), None)
+                        if refund is None:
+                            refund = stripe.Refund.create(
+                                payment_intent=booking.stripe_payment_intent_id,
+                                reason='requested_by_customer',
+                                metadata={'booking_id': str(booking.pk)},
+                                idempotency_key=(
+                                    f'peakshare_booking_{booking.pk}_full_refund_'
+                                    f'{booking.refund_attempt_count}'
+                                ),
+                            )
                     except stripe.StripeError:
                         logger.exception('Refund failed for booking %s', booking.pk)
+                        booking.refund_last_error = 'Stripe could not confirm or start the refund.'
+                        booking.save(update_fields=['refund_last_error', 'updated_at'])
                         messages.error(
                             request,
                             'Stripe could not start the refund. The booking is unchanged; try again or contact support.',
@@ -721,11 +749,12 @@ def booking_action(request, pk, action):
                             else Booking.PaymentStatus.REFUNDING
                         )
                         booking.stripe_refund_id = refund.id
+                        booking.refund_last_error = ''
                         booking.cancelled_by = request.user
                         booking.cancelled_at = timezone.now()
                         booking.cancellation_reason = cancel_form.cleaned_data['reason']
                         booking.save(update_fields=[
-                            'status', 'payment_status', 'stripe_refund_id', 'cancelled_by',
+                            'status', 'payment_status', 'stripe_refund_id', 'refund_last_error', 'cancelled_by',
                             'cancelled_at', 'cancellation_reason', 'updated_at',
                         ])
                         _notify_booking_cancelled(

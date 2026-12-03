@@ -1,8 +1,29 @@
 from django.contrib import admin
+from django.contrib import messages
+from django.conf import settings
+from django import forms
+from django.utils import timezone
+import stripe
 from django.utils.html import format_html
 
 from .models import BlackoutDate, Booking, BookingAlert, BookingReview, ConditionPhoto
 from listings.templatetags.height_format import feet_inches
+
+
+class BookingAdminForm(forms.ModelForm):
+    class Meta:
+        model = Booking
+        fields = '__all__'
+
+    def clean(self):
+        cleaned = super().clean()
+        if (cleaned.get('dispute_review_status') == Booking.DisputeReviewStatus.RESOLVED
+                and not cleaned.get('dispute_resolution_notes', '').strip()):
+            self.add_error(
+                'dispute_resolution_notes',
+                'Add an internal resolution note before marking the dispute resolved.',
+            )
+        return cleaned
 
 
 class ConditionPhotoInline(admin.TabularInline):
@@ -25,11 +46,15 @@ class ConditionPhotoInline(admin.TabularInline):
 
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
+    form = BookingAdminForm
+    actions = ('retry_or_reconcile_refunds',)
     list_display = (
         'item', 'renter', 'start_date', 'end_date', 'status',
         'payment_status', 'rental_status', 'payout_status', 'total_price',
-        'stripe_refund_id', 'cancelled_by', 'cancelled_at',
+        'stripe_refund_id', 'refund_attempt_count', 'refund_last_attempt_at',
+        'refund_last_error', 'cancelled_by', 'cancelled_at',
         'dispute_previous_status', 'dispute_reported_by', 'disputed_at',
+        'dispute_review_status', 'dispute_resolved_at', 'dispute_resolved_by',
         'dispute_summary',
     )
     list_filter = ('status', 'payment_status', 'rental_status', 'payout_status', 'cancelled_at')
@@ -40,7 +65,76 @@ class BookingAdmin(admin.ModelAdmin):
     inlines = (ConditionPhotoInline,)
     list_select_related = ('item', 'renter', 'dispute_reported_by', 'cancelled_by')
     exclude = ('renter_height_cm',)
-    readonly_fields = ('renter_height_display',)
+    readonly_fields = (
+        'renter_height_display', 'refund_attempt_count',
+        'refund_last_attempt_at', 'refund_last_error', 'dispute_resolved_at',
+        'dispute_resolved_by',
+    )
+
+    def save_model(self, request, obj, form, change):
+        if obj.dispute_review_status == Booking.DisputeReviewStatus.RESOLVED:
+            if not obj.dispute_resolved_at:
+                obj.dispute_resolved_at = timezone.now()
+                obj.dispute_resolved_by = request.user
+        else:
+            obj.dispute_resolved_at = None
+            obj.dispute_resolved_by = None
+        super().save_model(request, obj, form, change)
+
+    @admin.action(description='Retry or reconcile full Stripe refund')
+    def retry_or_reconcile_refunds(self, request, queryset):
+        stripe.api_key = settings.STRIPE_SECRET_KEY
+        succeeded = pending = failed = 0
+        for booking in queryset.select_related('item'):
+            if (booking.payment_status not in (
+                    Booking.PaymentStatus.PAID, Booking.PaymentStatus.REFUNDING)
+                    or not booking.stripe_payment_intent_id):
+                failed += 1
+                continue
+            try:
+                existing = stripe.Refund.list(
+                    payment_intent=booking.stripe_payment_intent_id, limit=100
+                )
+                full_amount = int(booking.total_price * 100)
+                refund = next((
+                    r for r in existing.data
+                    if r.status != 'failed' and r.amount == full_amount
+                ), None)
+                if refund is None:
+                    booking.refund_attempt_count += 1
+                    booking.refund_last_attempt_at = timezone.now()
+                    booking.save(update_fields=[
+                        'refund_attempt_count', 'refund_last_attempt_at', 'updated_at'
+                    ])
+                    refund = stripe.Refund.create(
+                        payment_intent=booking.stripe_payment_intent_id,
+                        reason='requested_by_customer',
+                        metadata={'booking_id': str(booking.pk), 'admin_retry': 'true'},
+                        idempotency_key=(
+                            f'peakshare_booking_{booking.pk}_full_refund_'
+                            f'{booking.refund_attempt_count}'
+                        ),
+                    )
+                booking.stripe_refund_id = refund.id
+                booking.refund_last_error = ''
+                if refund.status == 'succeeded':
+                    booking.payment_status = Booking.PaymentStatus.REFUNDED
+                    succeeded += 1
+                else:
+                    booking.payment_status = Booking.PaymentStatus.REFUNDING
+                    pending += 1
+                booking.save(update_fields=[
+                    'stripe_refund_id', 'refund_last_error', 'payment_status', 'updated_at'
+                ])
+            except stripe.StripeError as exc:
+                booking.refund_last_error = str(exc)[:500] or 'Stripe refund retry failed.'
+                booking.save(update_fields=['refund_last_error', 'updated_at'])
+                failed += 1
+        self.message_user(
+            request,
+            f'Refunds: {succeeded} confirmed, {pending} processing, {failed} need review.',
+            level=messages.WARNING if failed else messages.SUCCESS,
+        )
 
     @admin.display(description='Renter height')
     def renter_height_display(self, obj):

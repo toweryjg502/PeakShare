@@ -34,6 +34,11 @@ class Booking(models.Model):
         TRANSFERRED = 'transferred', 'Transferred to lender Stripe balance'
         FAILED = 'failed', 'Transfer failed'
 
+    class DisputeReviewStatus(models.TextChoices):
+        OPEN = 'open', 'Open'
+        IN_REVIEW = 'in_review', 'In review'
+        RESOLVED = 'resolved', 'Resolved'
+
     item = models.ForeignKey(
         'listings.Item', on_delete=models.PROTECT, related_name='bookings'
     )
@@ -57,6 +62,9 @@ class Booking(models.Model):
     stripe_checkout_session_id = models.CharField(max_length=255, blank=True)
     stripe_payment_intent_id = models.CharField(max_length=255, blank=True)
     stripe_refund_id = models.CharField(max_length=255, blank=True)
+    refund_attempt_count = models.PositiveSmallIntegerField(default=0)
+    refund_last_attempt_at = models.DateTimeField(null=True, blank=True)
+    refund_last_error = models.CharField(max_length=500, blank=True)
     stripe_transfer_id = models.CharField(max_length=255, blank=True)
     payout_status = models.CharField(
         max_length=12, choices=PayoutStatus.choices, default=PayoutStatus.NOT_DUE
@@ -74,6 +82,15 @@ class Booking(models.Model):
         related_name='reported_booking_disputes', null=True, blank=True,
     )
     disputed_at = models.DateTimeField(null=True, blank=True)
+    dispute_review_status = models.CharField(
+        max_length=12, choices=DisputeReviewStatus.choices, blank=True
+    )
+    dispute_resolution_notes = models.TextField(blank=True)
+    dispute_resolved_at = models.DateTimeField(null=True, blank=True)
+    dispute_resolved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        related_name='resolved_booking_disputes', null=True, blank=True,
+    )
     cancellation_reason = models.CharField(max_length=500, blank=True)
     cancelled_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,

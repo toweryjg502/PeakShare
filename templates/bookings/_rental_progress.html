@@ -81,10 +81,16 @@
     {% elif b.rental_status == 'completed' %}
         <p>Rental complete. The lender share was transferred to their Stripe balance. Stripe pays it out to their bank on the account’s payout schedule.</p>
     {% elif b.rental_status == 'disputed' %}
-        <p>Rental flagged for admin review. Lender transfer is on hold.</p>
+        <p>Rental flagged for admin review ({{ b.get_dispute_review_status_display }}).
+            {% if b.payout_status == 'transferred' %}
+                The lender transfer was already sent to Stripe and is not automatically reversed.
+            {% else %}
+                The lender transfer is on hold while this issue is reviewed.
+            {% endif %}
+        </p>
     {% endif %}
 
-    {% if b.rental_status == 'ready' or b.rental_status == 'picked_up' or b.rental_status == 'returned' %}
+    {% if b.rental_status == 'ready' or b.rental_status == 'picked_up' or b.rental_status == 'returned' or b.rental_status == 'completed' %}
         <details class="issue-report">
             <summary>Flag an issue</summary>
             <form method="post" action="{% url 'booking_rental_action' b.pk 'dispute' %}">
