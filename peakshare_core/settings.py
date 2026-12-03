@@ -175,6 +175,10 @@ STORAGES = {
         'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
     },
 }
+if os.environ.get('CLOUDINARY_URL'):
+    STORAGES['default'] = {
+        'BACKEND': 'peakshare_core.storage.CloudinaryImageStorage',
+    }
 
 
 # Email

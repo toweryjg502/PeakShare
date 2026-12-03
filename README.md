@@ -105,9 +105,9 @@ Configure outbound mail with `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMA
 
 ## Deploy the class demo to Render
 
-The repository includes a `render.yaml` Blueprint for a free Django web service. In Render, create a **Blueprint** from the GitHub repository containing this file and provide the Neon `DATABASE_URL` when prompted. After deployment, set `STRIPE_PUBLISHABLE_KEY` and `STRIPE_SECRET_KEY` to test-mode values in the service's Environment settings. Create a test-mode Stripe webhook for `https://<your-service>.onrender.com/bookings/stripe/webhook/` with the events listed in the Stripe testing instructions above, then add its `whsec_...` signing secret as `STRIPE_WEBHOOK_SECRET` in Render. Keep the email backend on the console for the demo; verification links will be visible in the service logs.
+The repository includes a `render.yaml` Blueprint for a free Django web service. In Render, create a **Blueprint** from the GitHub repository containing this file and provide the Neon `DATABASE_URL` and Cloudinary `CLOUDINARY_URL` when prompted. After deployment, set `STRIPE_PUBLISHABLE_KEY` and `STRIPE_SECRET_KEY` to test-mode values in the service's Environment settings. Create a test-mode Stripe webhook for `https://<your-service>.onrender.com/bookings/stripe/webhook/` with the events listed in the Stripe testing instructions above, then add its `whsec_...` signing secret as `STRIPE_WEBHOOK_SECRET` in Render. Keep the email backend on the console for the demo; verification links will be visible in the service logs.
 
-Before relying on listing or handoff photo uploads, integrate Cloudinary. Render's free service uses an ephemeral filesystem, so local media uploads are temporary. The first request after the service has been idle can also take about a minute because the free instance sleeps.
+When `CLOUDINARY_URL` is set, listing and handoff photos use Cloudinary; local development without that variable continues to use local media storage. Render's free service uses an ephemeral filesystem, so do not use local media storage on Render. The first request after the service has been idle can also take about a minute because the free instance sleeps.
 
 ## Test Stripe checkout
 
