@@ -124,7 +124,7 @@ Stripe checkout is optional for running the site. Use test-mode credentials only
 
 The current test flow charges the rental amount at checkout. A renter or lender can cancel before pickup; for paid bookings, PeakShare requests a full Stripe refund and updates the booking when Stripe confirms it. After pickup and return are confirmed by both participants, the app attempts to transfer 90% of the rental amount to the lender's Stripe balance; the platform retains 10% before Stripe processing fees. The transfer is held if a participant flags a dispute. Refunds after pickup or lender payout are exceptional admin matters, not part of the normal cancellation flow. Test payouts and checkout do not mean the flow is ready for live payments.
 
-**Security deposits are not implemented.** The app also does not yet provide complete refund, cancellation, or dispute-resolution workflows. Do not use live payment keys or accept real payments until payment handling and the applicable marketplace terms have been reviewed and completed.
+Security deposits are not part of the launch plan. The app does not yet provide complete refund, cancellation, or dispute-resolution workflows. Do not use live payment keys or accept real payments until payment handling and the applicable marketplace terms have been reviewed and completed.
 
 ## Roadmap
 
@@ -141,10 +141,9 @@ The current test flow charges the rental amount at checkout. A renter or lender 
 
 ### Remaining before a public launch
 
-- Decide whether to require security deposits, which listings need them, and how holds or refunds will work
-- Prepare and review a proper liability waiver and marketplace terms; the current acknowledgment is basic rental guidance only
-- Add failed-refund recovery and admin resolution steps for escalated claims; no self-service refunds after pickup or lender payout
-- Configure production email, media storage, hosting, domain, and deployment security settings
+- Draft clear marketplace terms for the launch model, including PeakShare's role, renter and lender responsibilities, listing accuracy, payment and payout timing, cancellation and refund rules, pickup and return evidence, damage/loss/late-return reporting, dispute review, and prohibited conduct. Replace the current basic rental guidance acknowledgment with a versioned terms acceptance flow. Have the terms and any liability language reviewed by qualified counsel and the university before launch; do not describe the acknowledgment as a liability waiver unless that language has been approved.
+- Complete exceptional payment handling: record and surface failed or pending refunds, provide an admin retry/reconciliation process, and define a documented review and resolution path for claims raised after pickup or lender payout. Make the limits of any reversal or recovery clear to both parties.
+- Prepare production infrastructure: choose hosting and a domain, configure production database and secrets, HTTPS and Django security settings, production email delivery, persistent media storage and backups, logging/monitoring, and a deployment/rollback process. Validate Stripe webhook delivery and keep live payments disabled until payment handling and terms are approved. Work through provider accounts, credentials, and launch decisions with the project owner.
 - Seed listings and test the full renter/lender journey with the campus community
 
 ### Out of scope for the current MVP
