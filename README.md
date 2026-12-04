@@ -99,13 +99,13 @@ The app uses a local SQLite database unless `DATABASE_URL` is set. A new local d
 
 Production settings default to HTTPS redirects and secure session/CSRF cookies when `DEBUG=False`. Before deploying, configure the environment with a strong `SECRET_KEY`, `DEBUG=False`, the production `ALLOWED_HOSTS`, a persistent PostgreSQL `DATABASE_URL`, and the public site origin in `CSRF_TRUSTED_ORIGINS` (include the scheme, such as `https://peakshare.example`). Keep Stripe keys in test mode until payment handling and marketplace terms are approved.
 
-In development and the Render class demo, the console email backend is used. It prints verification emails to the logs and provides a clickable verification link in the signed-in user's profile. Render Free blocks outbound SMTP ports; sending real email requires an email API provider and a verified sender domain. Configure persistent `MEDIA_ROOT` storage before launch; user-uploaded photos must survive application restarts and deployments. Set `STATIC_ROOT` and run `python manage.py collectstatic` as part of deployment.
+In development and the Render class demo, the console email backend is used. It prints verification emails to the logs and outputs the verification URL on a separate line for easy copying or opening. Render Free blocks outbound SMTP ports; sending real email requires an email API provider and a verified sender domain. Configure persistent `MEDIA_ROOT` storage before launch; user-uploaded photos must survive application restarts and deployments. Set `STATIC_ROOT` and run `python manage.py collectstatic` as part of deployment.
 
 `SECURE_HSTS_SECONDS` defaults to `0`. Enable HSTS only after HTTPS works reliably for the production domain; use `SECURE_HSTS_INCLUDE_SUBDOMAINS` or `SECURE_HSTS_PRELOAD` only after confirming every affected host is HTTPS-ready. Set `TRUST_PROXY_SSL_HEADER=True` only when the trusted reverse proxy overwrites `X-Forwarded-Proto`. Run `python manage.py check --deploy` against the actual production environment before launch.
 
 ## Deploy the class demo to Render
 
-The repository includes a `render.yaml` Blueprint for a free Django web service. In Render, create a **Blueprint** from the GitHub repository containing this file and provide the Neon `DATABASE_URL` and Cloudinary `CLOUDINARY_URL` when prompted. After deployment, set `STRIPE_PUBLISHABLE_KEY` and `STRIPE_SECRET_KEY` to test-mode values in the service's Environment settings. Create a test-mode Stripe webhook for `https://<your-service>.onrender.com/bookings/stripe/webhook/` with the events listed in the Stripe testing instructions above, then add its `whsec_...` signing secret as `STRIPE_WEBHOOK_SECRET` in Render. Verification emails use the console backend for the class demo; users can open the verification link directly from their profile.
+The repository includes a `render.yaml` Blueprint for a free Django web service. In Render, create a **Blueprint** from the GitHub repository containing this file and provide the Neon `DATABASE_URL` and Cloudinary `CLOUDINARY_URL` when prompted. After deployment, set `STRIPE_PUBLISHABLE_KEY` and `STRIPE_SECRET_KEY` to test-mode values in the service's Environment settings. Create a test-mode Stripe webhook for `https://<your-service>.onrender.com/bookings/stripe/webhook/` with the events listed in the Stripe testing instructions above, then add its `whsec_...` signing secret as `STRIPE_WEBHOOK_SECRET` in Render. Verification emails use the console backend for the class demo; Render logs show the verification URL on a separate line.
 
 When `CLOUDINARY_URL` is set, listing and handoff photos use Cloudinary; local development without that variable continues to use local media storage. Render's free service uses an ephemeral filesystem, so do not use local media storage on Render. The first request after the service has been idle can also take about a minute because the free instance sleeps.
 
@@ -157,7 +157,7 @@ Security deposits are not part of the launch plan. The app does not yet provide 
 
 - Deploy the demo to a Django host and configure its environment variables, HTTPS, static files, Neon connection, and Cloudinary storage. The current code still uses local Django image fields, so Cloudinary must be integrated before relying on hosted photo uploads.
 - Keep Stripe in test mode. Configure the public test webhook endpoint, use test accounts/cards, and verify checkout, cancellation/refund, pickup/return, dispute, and payout scenarios without moving real money.
-- Use the profile's demo verification link while the Render service uses the console email backend.
+- Use the standalone verification URL in Render logs while the service uses the console email backend.
 - Seed representative listings and demo accounts, then rehearse the full renter/lender journey before presenting.
 
 ### Deferred unless PeakShare becomes a real public marketplace

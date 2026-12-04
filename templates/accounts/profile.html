@@ -18,10 +18,6 @@
             {% csrf_token %}
             <button type="submit">Resend verification email</button>
         </form>
-        {% if demo_verification_link %}
-            <p class="muted">Demo email delivery is shown here:</p>
-            <a class="button" href="{{ demo_verification_link }}">Verify email</a>
-        {% endif %}
     {% endif %}
 </div>
 
