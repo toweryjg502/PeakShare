@@ -38,6 +38,12 @@ def send_verification_email(request, user):
         from_email=None,  # uses DEFAULT_FROM_EMAIL
         recipient_list=[user.email],
     )
+    if settings.EMAIL_BACKEND.endswith('console.EmailBackend'):
+        # Render's demo console backend prints MIME email that can fold long
+        # URLs across lines. Keep a clickable copy in the recipient's session.
+        request.session['demo_verification_link'] = link
+    else:
+        request.session.pop('demo_verification_link', None)
 
 
 def register_view(request):
@@ -69,6 +75,7 @@ def verify_email_view(request, uidb64, token):
     elif user is not None and email_verification_token.check_token(user, token):
         user.is_verified = True
         user.save(update_fields=['is_verified'])
+        request.session.pop('demo_verification_link', None)
         messages.success(request, "Email verified. Welcome to PeakShare!")
     else:
         messages.error(request, "That verification link is invalid or has expired.")
@@ -90,7 +97,13 @@ def resend_verification_view(request):
 @login_required
 def profile_view(request):
     items = Item.objects.filter(owner=request.user).select_related('category').prefetch_related('photos')
-    return render(request, 'accounts/profile.html', {'my_listings': items})
+    demo_verification_link = None
+    if settings.EMAIL_BACKEND.endswith('console.EmailBackend'):
+        demo_verification_link = request.session.get('demo_verification_link')
+    return render(request, 'accounts/profile.html', {
+        'my_listings': items,
+        'demo_verification_link': demo_verification_link,
+    })
 
 
 # ---------------------------------------------------------------------------
