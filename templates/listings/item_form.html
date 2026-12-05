@@ -62,7 +62,12 @@
     const output = document.getElementById('price-guidance');
     let userEditedPrice = price.value !== '';
     function update() {
-        const suggested = suggestions[condition.value] || '25.00';
+        const suggested = suggestions[condition.value];
+        if (!suggested) {
+            output.textContent = 'Select a condition to see a suggested starting price.';
+            if (!userEditedPrice) price.value = '';
+            return;
+        }
         output.textContent = `Suggested starting price for ${condition.options[condition.selectedIndex].text.toLowerCase()} condition: $${suggested}/day. You choose the final price.`;
         if (!userEditedPrice) price.value = suggested;
     }
