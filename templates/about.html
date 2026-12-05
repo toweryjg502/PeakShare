@@ -20,7 +20,7 @@
 <div class="grid about-grid">
     <article class="card">
         <h3>Find gear</h3>
-        <p>Browse skis, snowboards, boots, and related winter sports gear. Search by name and narrow results by category, condition, price, and availability dates.</p>
+        <p>Browse ski and snowboard listings. Search by name and narrow results by condition, price, and availability dates.</p>
         <a href="{% url 'item_list' %}">Go to Browse</a>
     </article>
     <article class="card">
@@ -30,12 +30,12 @@
     </article>
     <article class="card">
         <h3>Share your gear</h3>
-        <p>List skis, snowboards, boots, or related winter sports gear. Add equipment length, included boot size, and recommended rider height or weight when known. Manage listings and booking requests from your account.</p>
+        <p>List skis or snowboards, add equipment details and photos, and manage booking requests from your account.</p>
         {% if user.is_authenticated %}<a href="{% url 'item_create' %}">List an item</a>{% else %}<a href="{% url 'register' %}">Sign up to list gear</a>{% endif %}
     </article>
     <article class="card">
         <h3>Manage your account</h3>
-        <p>Update your profile and, when renting or lending, keep track of booking activity and alerts.</p>
+        <p>Demo registration accepts addresses ending in <code>@appstate.edu</code>. This checks the address suffix, not inbox ownership. Use your profile and booking alerts to manage activity.</p>
         {% if user.is_authenticated %}<a href="{% url 'profile' %}">Open Profile</a>{% else %}<a href="{% url 'register' %}">Create an account</a>{% endif %}
     </article>
 </div>
@@ -43,10 +43,11 @@
 <section class="card">
     <h2>How a rental works</h2>
     <ol>
-        <li>Browse ski and snowboard listings and check the fit details the lender provided.</li>
+        <li>Browse ski and snowboard listings and review the equipment details provided by the lender.</li>
         <li>Choose rental dates and send a request. The lender receives an alert and can approve or decline it.</li>
-        <li>For approved bookings, complete checkout and use booking messages to coordinate pickup and return.</li>
-        <li>Add the handoff photos and confirm pickup and drop-off. Both participants receive alerts when each handoff is confirmed.</li>
+        <li>For approved bookings, complete checkout in Stripe test mode and use booking messages to coordinate pickup and return.</li>
+        <li>Return the gear by 8:00 p.m. local time on the final rental date. Add the handoff photos and confirm pickup and drop-off; both participants receive alerts when each handoff is confirmed.</li>
+        <li>After both sides confirm the return, leave a review for the other participant.</li>
     </ol>
     <p class="muted">This is an MVP. Payments currently use Stripe test mode; do not use the site for real payments. Security deposits and complete refund, cancellation, and dispute-resolution workflows are not available.</p>
 </section>
