@@ -150,7 +150,7 @@ def booking_review(request, pk):
     if booking.rental_status not in (
         Booking.RentalStatus.RETURNED, Booking.RentalStatus.COMPLETED
     ):
-        messages.error(request, 'Reviews are available after both sides confirm the return.')
+        messages.error(request, 'Reviews are available after the lender confirms receipt of the return.')
         return redirect('my_bookings')
     form = BookingReviewForm(request.POST)
     if not form.is_valid():
@@ -343,10 +343,8 @@ def _complete_lender_transfer(booking_id, retry_processing=False):
         booking = Booking.objects.select_for_update().select_related(
             'item', 'item__owner', 'renter'
         ).get(pk=booking_id)
-        both_confirmed = (
-            booking.return_renter_confirmed_at and booking.return_lender_confirmed_at
-        )
-        if (booking.rental_status != Booking.RentalStatus.RETURNED or not both_confirmed
+        lender_confirmed_return = booking.return_lender_confirmed_at
+        if (booking.rental_status != Booking.RentalStatus.RETURNED or not lender_confirmed_return
                 or booking.payment_status != Booking.PaymentStatus.PAID):
             return False
         if booking.payout_status == Booking.PayoutStatus.TRANSFERRED:
@@ -387,6 +385,9 @@ def booking_rental_action(request, pk, action):
     is_lender = booking.item.owner_id == request.user.pk
     if action == 'retry-payout' and not is_lender:
         raise Http404
+    if action == 'return' and not is_lender:
+        messages.error(request, 'The lender confirms receipt of returned gear.')
+        return redirect('my_bookings')
 
     dispute_form = DisputeForm(request.POST) if action == 'dispute' else None
     if dispute_form is not None and not dispute_form.is_valid():
@@ -473,9 +474,12 @@ def booking_rental_action(request, pk, action):
                 if getattr(booking, confirm_field):
                     messages.info(request, 'You already confirmed this step.')
                 else:
+                    other_confirmed = action == 'return' or bool(getattr(
+                        booking, lender_field if not is_lender else renter_field
+                    ))
                     setattr(booking, confirm_field, timezone.now())
                     update_fields = [confirm_field, 'updated_at']
-                    if getattr(booking, lender_field if not is_lender else renter_field):
+                    if other_confirmed:
                         booking.rental_status = (
                             Booking.RentalStatus.PICKED_UP if action == 'pickup'
                             else Booking.RentalStatus.RETURNED
@@ -483,27 +487,30 @@ def booking_rental_action(request, pk, action):
                         update_fields.append('rental_status')
                         should_release = action == 'return'
                     booking.save(update_fields=update_fields)
-                    if booking.rental_status in (
-                        Booking.RentalStatus.PICKED_UP,
-                        Booking.RentalStatus.RETURNED,
-                    ):
-                        is_pickup = booking.rental_status == Booking.RentalStatus.PICKED_UP
-                        BookingAlert.objects.bulk_create([
-                            BookingAlert(
-                                recipient=participant,
-                                booking=booking,
-                                kind=(
-                                    BookingAlert.Kind.PICKUP_CONFIRMED if is_pickup
-                                    else BookingAlert.Kind.DROPOFF_CONFIRMED
-                                ),
-                                message=(
-                                    f'Pickup is confirmed for {booking.item.title}.'
-                                    if is_pickup else
-                                    f'Drop-off is confirmed for {booking.item.title}.'
-                                ),
-                            )
-                            for participant in (booking.renter, booking.item.owner)
-                        ])
+                    recipient = booking.renter if is_lender else booking.item.owner
+                    actor_role = 'lender' if is_lender else 'renter'
+                    step = 'pickup' if action == 'pickup' else 'drop-off'
+                    if action == 'return':
+                        alert_message = (
+                            f'The lender confirmed receipt of {booking.item.title}. '
+                            'The return is complete.'
+                        )
+                    elif other_confirmed:
+                        alert_message = f'Both sides have confirmed {step} for {booking.item.title}.'
+                    else:
+                        alert_message = (
+                            f'The {actor_role} confirmed {step} for {booking.item.title}. '
+                            'Please confirm your side.'
+                        )
+                    BookingAlert.objects.create(
+                        recipient=recipient,
+                        booking=booking,
+                        kind=(
+                            BookingAlert.Kind.PICKUP_CONFIRMED if action == 'pickup'
+                            else BookingAlert.Kind.DROPOFF_CONFIRMED
+                        ),
+                        message=alert_message[:320],
+                    )
                     messages.success(
                         request,
                         'Pickup confirmed.' if action == 'pickup'

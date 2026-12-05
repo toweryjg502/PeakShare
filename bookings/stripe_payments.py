@@ -43,7 +43,7 @@ def create_checkout_session(request, booking):
 
 
 def create_lender_transfer(booking):
-    """Transfer the lender's 90% share after both sides confirm the return."""
+    """Transfer the lender's 90% share after the lender confirms the return."""
     if not booking.stripe_payment_intent_id:
         raise ValueError('This booking has no successful Stripe payment.')
     if not booking.item.owner.stripe_account_id:

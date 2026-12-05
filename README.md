@@ -28,10 +28,10 @@ Lenders can list gear and set availability. Renters can browse listings, request
 - **Winter gear listings:** categories, descriptions, daily prices, condition, pickup instructions, photos, equipment length, boot size, and optional rider fit ranges.
 - **Browse and search:** filter by keyword, category, condition, price range, and availability dates; sort by newest, price, or title.
 - **Booking and availability:** date requests, lender approval, blackout dates, and conflict checks.
-- **Booking alerts:** alerts for new gear requests, approvals, and confirmed pickup and drop-off milestones.
+- **Booking alerts:** alerts go to the other participant for requests, approvals, messages, photos, and handoff confirmations.
 - **Booking messages:** private text conversations between the renter and lender while the booking is active.
-- **Stripe Connect test flow:** lender onboarding, card checkout, webhook payment updates, and lender transfers after both sides confirm return.
-- **Rental handoff records:** renter pickup photos and lender return photos are required before both sides can confirm each handoff.
+- **Stripe Connect test flow:** lender onboarding, card checkout, webhook payment updates, and lender transfers after the lender confirms return.
+- **Rental handoff records:** the renter adds a pickup photo and both sides confirm pickup; the lender adds a return photo and confirms receipt.
 - **Dispute reporting:** participants can flag an issue; the transfer is held for admin review.
 - **Reviews:** renter and lender can review each other after a completed rental.
 - **Price guidance:** listing forms suggest $20/day for fair-condition gear, $25/day for good-condition gear, and $30/day for like-new gear. These class-demo guide prices do not restrict the lender's final price.
@@ -138,7 +138,7 @@ Stripe checkout is optional for running the site. Use test-mode credentials only
 5. Use two accounts registered with `@appstate.edu` addresses. The lender must finish Stripe Connect payout setup. The lender approves a booking; the renter selects **Pay now**.
 6. Use a Stripe test card such as `4242 4242 4242 4242`, with any future expiry and any three-digit CVC.
 
-The current test flow charges the rental amount at checkout. A renter or lender can cancel before pickup; for paid bookings, PeakShare requests a full Stripe refund and updates the booking when Stripe confirms it. After pickup and return are confirmed by both participants, the app attempts to transfer 90% of the rental amount to the lender's Stripe balance; the platform retains 10% before Stripe processing fees. The transfer is held if a participant flags a dispute. Refunds after pickup or lender payout are exceptional admin matters, not part of the normal cancellation flow. Test payouts and checkout do not mean the flow is ready for live payments.
+The current test flow charges the rental amount at checkout. A renter or lender can cancel before pickup; for paid bookings, PeakShare requests a full Stripe refund and updates the booking when Stripe confirms it. After both participants confirm pickup and the lender confirms receipt of the returned gear, the app attempts to transfer 90% of the rental amount to the lender's Stripe balance; the platform retains 10% before Stripe processing fees. The transfer is held if a participant flags a dispute. Refunds after pickup or lender payout are exceptional admin matters, not part of the normal cancellation flow. Test payouts and checkout do not mean the flow is ready for live payments.
 
 Security deposits are not part of the launch plan. The app does not yet provide complete refund, cancellation, or dispute-resolution workflows. Do not use live payment keys or accept real payments until payment handling and the applicable marketplace terms have been reviewed and completed.
 

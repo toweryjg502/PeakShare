@@ -37,29 +37,25 @@
         {% endif %}
     {% elif b.rental_status == 'picked_up' %}
         <h3>Return handoff</h3>
-        <p>
-            {% if b.return_renter_confirmed_at %}Renter confirmed{% else %}Waiting for renter{% endif %}
-            ·
-            {% if b.return_lender_confirmed_at %}Lender confirmed{% else %}Waiting for lender{% endif %}
-        </p>
+        <p>{% if b.return_lender_confirmed_at %}Lender confirmed receipt{% else %}Waiting for lender to confirm receipt{% endif %}</p>
         {% if b.return_photo %}
             <p>Return photo from the lender:</p>
             <a href="{{ b.return_photo.image.url }}" target="_blank" rel="noopener">
                 <img src="{{ b.return_photo.image.url }}" alt="Return condition photo from lender" width="160">
             </a>
-            {% if role == 'renter' and not b.return_renter_confirmed_at %}
-                <p>The lender added the return photo. Review it, then confirm return or flag an issue.</p>
+            {% if role == 'renter' and not b.return_lender_confirmed_at %}
+                <p>The lender added the return photo. The return will be complete when the lender confirms receipt. You can flag an issue if needed.</p>
             {% elif role == 'lender' and not b.return_lender_confirmed_at %}
-                <p>After checking your photo, confirm the return so the renter can verify it too.</p>
+                <p>Review your photo, then confirm that you received the returned gear.</p>
             {% endif %}
-            {% if role == 'renter' and not b.return_renter_confirmed_at or role == 'lender' and not b.return_lender_confirmed_at %}
+            {% if role == 'lender' and not b.return_lender_confirmed_at %}
                 <form method="post" action="{% url 'booking_rental_action' b.pk 'return' %}">
-                    {% csrf_token %}<button type="submit">Confirm return</button>
+                    {% csrf_token %}<button type="submit">Confirm gear received</button>
                 </form>
             {% endif %}
         {% else %}
             {% if role == 'lender' %}
-                <p>Add one photo of the gear when it is returned. The renter will review it and confirm.</p>
+                <p>Add one photo of the gear when it is returned. Then confirm receipt.</p>
                 <form method="post" enctype="multipart/form-data" action="{% url 'booking_photo_upload' b.pk 'return' %}">
                     {% csrf_token %}
                     <label>Return condition photo
@@ -68,7 +64,7 @@
                     <button type="submit" class="secondary">Add return photo</button>
                 </form>
             {% else %}
-                <p>Waiting for the lender to add the return photo.</p>
+                <p>Waiting for the lender to add the return photo and confirm receipt.</p>
             {% endif %}
         {% endif %}
     {% elif b.rental_status == 'returned' %}
