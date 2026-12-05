@@ -111,13 +111,17 @@ def item_detail(request, pk):
     # Hidden listings are only visible to their owner
     if not item.is_active and item.owner != request.user:
         raise Http404
+    lender_reviews = item.owner.received_reviews.filter(
+        reviewer__isnull=False,
+        booking__item__owner_id=item.owner_id,
+    )
     return render(request, 'listings/item_detail.html', {
         'item': item,
         'unavailable': unavailable_ranges(item),
-        'owner_reviews': item.owner.received_reviews.filter(
-            reviewer__isnull=False
-        ).select_related('reviewer', 'booking').order_by('-created_at')[:10],
-        'owner_review_count': item.owner.received_reviews.count(),
+        'owner_reviews': lender_reviews.select_related(
+            'reviewer', 'booking'
+        ).order_by('-created_at')[:10],
+        'owner_review_count': lender_reviews.count(),
     })
 
 

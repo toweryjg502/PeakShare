@@ -38,6 +38,36 @@
     {% endif %}
 </div>
 
+<section class="card" aria-labelledby="received-reviews-heading">
+    <h2 id="received-reviews-heading">Reviews received</h2>
+    <div class="grid">
+        <article>
+            <h3>As a lender</h3>
+            {% for review in lender_reviews %}
+                <div class="review">
+                    <p><strong>{{ review.rating }}/5</strong> · {{ review.reviewer.first_name|default:review.reviewer.username }} <span class="muted">{{ review.created_at|date:"M j, Y" }}</span></p>
+                    <p class="muted">Rental: {{ review.booking.item.title }}</p>
+                    {% if review.comment %}<p>{{ review.comment|linebreaksbr }}</p>{% endif %}
+                </div>
+            {% empty %}
+                <p class="muted">No reviews received as a lender yet.</p>
+            {% endfor %}
+        </article>
+        <article>
+            <h3>As a renter</h3>
+            {% for review in renter_reviews %}
+                <div class="review">
+                    <p><strong>{{ review.rating }}/5</strong> · {{ review.reviewer.first_name|default:review.reviewer.username }} <span class="muted">{{ review.created_at|date:"M j, Y" }}</span></p>
+                    <p class="muted">Rental: {{ review.booking.item.title }}</p>
+                    {% if review.comment %}<p>{{ review.comment|linebreaksbr }}</p>{% endif %}
+                </div>
+            {% empty %}
+                <p class="muted">No reviews received as a renter yet.</p>
+            {% endfor %}
+        </article>
+    </div>
+</section>
+
 <section aria-labelledby="my-listings-heading">
     <div class="section-heading">
         <h2 id="my-listings-heading">My Listings</h2>

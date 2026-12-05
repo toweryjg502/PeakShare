@@ -36,7 +36,19 @@ def register_view(request):
 @login_required
 def profile_view(request):
     items = Item.objects.filter(owner=request.user).select_related('category').prefetch_related('photos')
-    return render(request, 'accounts/profile.html', {'my_listings': items})
+    lender_reviews = request.user.received_reviews.filter(
+        reviewer__isnull=False,
+        booking__item__owner_id=request.user.pk,
+    ).select_related('reviewer', 'booking', 'booking__item').order_by('-created_at')
+    renter_reviews = request.user.received_reviews.filter(
+        reviewer__isnull=False,
+        booking__renter_id=request.user.pk,
+    ).select_related('reviewer', 'booking', 'booking__item').order_by('-created_at')
+    return render(request, 'accounts/profile.html', {
+        'my_listings': items,
+        'lender_reviews': lender_reviews,
+        'renter_reviews': renter_reviews,
+    })
 
 
 # ---------------------------------------------------------------------------
