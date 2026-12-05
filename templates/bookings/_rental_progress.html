@@ -45,12 +45,16 @@
             </a>
             {% if role == 'renter' and not b.return_lender_confirmed_at %}
                 <p>The lender added the return photo. The return will be complete when the lender confirms receipt. You can flag an issue if needed.</p>
+            {% elif role == 'renter' and b.return_lender_confirmed_at %}
+                <p>The lender already confirmed receipt. The lender needs to finish processing the return.</p>
             {% elif role == 'lender' and not b.return_lender_confirmed_at %}
                 <p>Review your photo, then confirm that you received the returned gear.</p>
+            {% elif role == 'lender' and b.return_lender_confirmed_at %}
+                <p>You already confirmed receipt. Finish processing this return to complete the booking.</p>
             {% endif %}
-            {% if role == 'lender' and not b.return_lender_confirmed_at %}
+            {% if role == 'lender' %}
                 <form method="post" action="{% url 'booking_rental_action' b.pk 'return' %}">
-                    {% csrf_token %}<button type="submit">Confirm gear received</button>
+                    {% csrf_token %}<button type="submit">{% if b.return_lender_confirmed_at %}Complete return{% else %}Confirm gear received{% endif %}</button>
                 </form>
             {% endif %}
         {% else %}

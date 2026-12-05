@@ -471,21 +471,29 @@ def booking_rental_action(request, pk, action):
                 )
             else:
                 confirm_field = lender_field if is_lender else renter_field
-                if getattr(booking, confirm_field):
+                already_confirmed = bool(getattr(booking, confirm_field))
+                recover_confirmed_return = (
+                    action == 'return' and is_lender and already_confirmed
+                )
+                if already_confirmed and not recover_confirmed_return:
                     messages.info(request, 'You already confirmed this step.')
                 else:
                     other_confirmed = action == 'return' or bool(getattr(
                         booking, lender_field if not is_lender else renter_field
                     ))
-                    setattr(booking, confirm_field, timezone.now())
-                    update_fields = [confirm_field, 'updated_at']
-                    if other_confirmed:
+                    update_fields = ['updated_at']
+                    if not already_confirmed:
+                        setattr(booking, confirm_field, timezone.now())
+                        update_fields.insert(0, confirm_field)
+                    if action == 'return':
+                        booking.rental_status = Booking.RentalStatus.RETURNED
+                        update_fields.append('rental_status')
+                        should_release = True
+                    elif other_confirmed:
                         booking.rental_status = (
-                            Booking.RentalStatus.PICKED_UP if action == 'pickup'
-                            else Booking.RentalStatus.RETURNED
+                            Booking.RentalStatus.PICKED_UP
                         )
                         update_fields.append('rental_status')
-                        should_release = action == 'return'
                     booking.save(update_fields=update_fields)
                     recipient = booking.renter if is_lender else booking.item.owner
                     actor_role = 'lender' if is_lender else 'renter'
@@ -513,8 +521,9 @@ def booking_rental_action(request, pk, action):
                     )
                     messages.success(
                         request,
-                        'Pickup confirmed.' if action == 'pickup'
-                        else 'Return confirmed.',
+                        'Pickup confirmed.' if action == 'pickup' else
+                        'Return confirmed.' if not already_confirmed else
+                        'Return completion resumed.',
                     )
 
     if should_release:
