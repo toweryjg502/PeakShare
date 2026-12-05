@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 from pathlib import Path
 
 import os
+import sys
 from dotenv import load_dotenv
 
 import dj_database_url
@@ -34,6 +35,26 @@ def env_bool(name, default=False):
 SECRET_KEY = os.environ['SECRET_KEY']
 
 DEBUG = env_bool('DEBUG', False)
+
+# Log production request tracebacks to Render so runtime errors can be
+# diagnosed without SSH or shell access.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'stream': 'ext://sys.stdout',
+        },
+    },
+    'loggers': {
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+    },
+}
 
 ALLOWED_HOSTS = [h for h in os.environ.get('ALLOWED_HOSTS', '').split(',') if h]
 if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
@@ -202,8 +223,6 @@ DEFAULT_FROM_EMAIL = os.environ.get(
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = Path(os.environ.get('MEDIA_ROOT', BASE_DIR / 'media'))
-
-import sys
 
 if 'test' in sys.argv:
     DATABASES['default']['CONN_MAX_AGE'] = 0
