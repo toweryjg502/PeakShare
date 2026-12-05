@@ -164,6 +164,10 @@ class ConditionPhoto(models.Model):
 
 class BookingAlert(models.Model):
     class Kind(models.TextChoices):
+        GEAR_REQUESTED = 'gear_requested', 'Gear requested'
+        REQUEST_APPROVED = 'request_approved', 'Request approved'
+        PICKUP_CONFIRMED = 'pickup_confirmed', 'Pickup confirmed'
+        DROPOFF_CONFIRMED = 'dropoff_confirmed', 'Drop-off confirmed'
         PICKUP_PHOTO = 'pickup_photo', 'Pickup photo added'
         RETURN_PHOTO = 'return_photo', 'Return photo added'
         DISPUTE = 'dispute', 'Booking dispute filed'
@@ -176,7 +180,7 @@ class BookingAlert(models.Model):
     booking = models.ForeignKey(
         Booking, on_delete=models.CASCADE, related_name='alerts'
     )
-    kind = models.CharField(max_length=16, choices=Kind.choices)
+    kind = models.CharField(max_length=20, choices=Kind.choices)
     message = models.CharField(max_length=320)
     created_at = models.DateTimeField(auto_now_add=True)
     read_at = models.DateTimeField(null=True, blank=True)

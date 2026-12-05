@@ -25,7 +25,7 @@
     </article>
     <article class="card">
         <h3>Rent an item</h3>
-        <p>Open a listing to review its length, boot size, fit guidance, and pickup instructions. Enter your height in feet and inches, plus weight and US shoe size, so the lender can discuss fit. Track rentals in My bookings.</p>
+        <p>Open a listing to review its length, boot size, fit guidance, and pickup instructions. Choose your dates to request the gear; PeakShare does not ask renters for body measurements. Track requests and booking alerts in My bookings.</p>
         {% if user.is_authenticated %}<a href="{% url 'my_bookings' %}">View My bookings</a>{% else %}<a href="{% url 'login' %}">Log in to request gear</a>{% endif %}
     </article>
     <article class="card">
@@ -44,9 +44,9 @@
     <h2>How a rental works</h2>
     <ol>
         <li>Browse ski and snowboard listings and check the fit details the lender provided.</li>
-        <li>Enter your height, weight, and US shoe size with the dates you want. The lender reviews availability and can discuss fit.</li>
+        <li>Choose rental dates and send a request. The lender receives an alert and can approve or decline it.</li>
         <li>For approved bookings, complete checkout and coordinate pickup using the listing details.</li>
-        <li>Record pickup and return in the booking flow, then leave a review after the rental.</li>
+        <li>Add the handoff photos and confirm pickup and drop-off. Both participants receive alerts when each handoff is confirmed.</li>
     </ol>
     <p class="muted">This is an MVP. Payments currently use Stripe test mode; do not use the site for real payments. Security deposits and complete refund, cancellation, and dispute-resolution workflows are not available.</p>
 </section>

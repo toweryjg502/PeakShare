@@ -28,6 +28,7 @@ Lenders can list gear and set availability. Renters can browse listings, request
 - **Winter gear listings:** categories, descriptions, daily prices, condition, pickup instructions, photos, equipment length, boot size, and optional rider fit ranges.
 - **Browse and search:** filter by keyword, category, condition, price range, and availability dates; sort by newest, price, or title.
 - **Booking and availability:** date requests, lender approval, blackout dates, and conflict checks.
+- **Booking alerts:** alerts for new gear requests, approvals, and confirmed pickup and drop-off milestones.
 - **Stripe Connect test flow:** lender onboarding, card checkout, webhook payment updates, and lender transfers after both sides confirm return.
 - **Rental handoff records:** renter pickup photos and lender return photos are required before both sides can confirm each handoff.
 - **Dispute reporting:** participants can flag an issue; the transfer is held for admin review.
@@ -35,7 +36,7 @@ Lenders can list gear and set availability. Renters can browse listings, request
 - **Price guidance:** listing forms suggest a starting price using active listings in the category and the item condition. The lender sets the final price.
 - **Admin:** Django admin pages for listings, bookings, condition photos, alerts, reviews, and disputes.
 - **Rental terms acknowledgment:** booking requests record acceptance of the displayed rental terms. This is not a legal liability waiver.
-- **Fit details:** renters provide height in feet and inches, weight, and US shoe size with a request; lenders can compare these with listing fit details. Fit guidance is not a guarantee of suitability.
+- **Fit details:** lenders can add equipment length, boot size, and optional rider fit guidance to listings. Renters are not asked for measurements. Fit guidance is not a guarantee of suitability.
 - **Snowboard fit estimate:** listing length generates an estimated rider height and weight range; listings can also record the included US boot size.
 
 ## Tech stack

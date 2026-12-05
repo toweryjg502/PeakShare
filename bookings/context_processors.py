@@ -1,5 +1,3 @@
-from django.db.models import F
-
 from .models import BookingAlert
 
 
@@ -11,9 +9,10 @@ def unread_booking_alert_count(request):
             'recent_booking_alerts': [],
         }
     alerts = BookingAlert.objects.filter(recipient=request.user)
-    sidebar_alerts = alerts.select_related(
+    unread_alerts = alerts.filter(read_at__isnull=True)
+    sidebar_alerts = unread_alerts.select_related(
         'booking', 'booking__item'
-    ).order_by(F('read_at').asc(nulls_first=True), '-created_at', '-id')[:5]
+    ).order_by('-created_at', '-id')[:5]
     return {
         'unread_booking_alert_count': alerts.filter(read_at__isnull=True).count(),
         'latest_booking_alert_id': alerts.order_by('-id').values_list('id', flat=True).first() or 0,

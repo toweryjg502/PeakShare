@@ -8,7 +8,6 @@
     <h1>Request: {{ item.title }}</h1>
     <p class="muted">${{ item.daily_price }}/day. Dates are inclusive, up to {{ max_days }} days.
        The lender must approve your request. No payment is taken yet.</p>
-    <p>Enter your height, weight, and shoe size so the lender can help you check whether the skis, snowboard, or boots are a suitable fit. These details are shared with the lender for this request.</p>
     {% if item.equipment_length_cm or item.boot_size_us or item.rider_height_min_cm or item.rider_height_max_cm or item.rider_weight_min_lb or item.rider_weight_max_lb %}
         <div class="card"><h2>Listing fit details</h2>
             {% if item.equipment_length_cm %}<p>Equipment length: {{ item.equipment_length_cm }} cm</p>{% endif %}
@@ -21,10 +20,17 @@
         <h2>Rental agreement</h2>
         <p>Keep to the agreed pickup and return dates and instructions. Inspect the gear at handoff, report problems promptly, and return it in the condition received, allowing for ordinary wear. Your request is not confirmed until the lender approves it.</p>
     </div>
-    <form method="post">
+    <form method="post" id="booking-request-form">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit">Send Request</button>
+        <button type="submit" id="booking-request-submit">Send Request</button>
     </form>
 </div>
+<script>
+    document.getElementById('booking-request-form').addEventListener('submit', function () {
+        const button = document.getElementById('booking-request-submit');
+        button.disabled = true;
+        button.textContent = 'Sending request…';
+    });
+</script>
 {% endblock %}

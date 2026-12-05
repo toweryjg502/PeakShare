@@ -34,13 +34,49 @@ def booking_request(request, item_pk):
     if request.method == 'POST':
         form = BookingRequestForm(request.POST, item=item)
         if form.is_valid():
-            booking = form.save(commit=False)
-            booking.item = item
-            booking.renter = request.user
-            booking.total_price = item.daily_price * booking.days
-            booking.agreement_accepted_at = timezone.now()
-            booking.agreement_version = 'rental-terms-2026-11'
-            booking.save()
+            with transaction.atomic():
+                # Serialize requests for this listing so a double click or retry
+                # cannot create the same active booking twice.
+                locked_item = Item.objects.select_for_update().get(pk=item.pk)
+                existing_request = Booking.objects.filter(
+                    item=locked_item,
+                    renter=request.user,
+                    start_date=form.cleaned_data['start_date'],
+                    end_date=form.cleaned_data['end_date'],
+                    status__in=(Booking.Status.PENDING, Booking.Status.APPROVED),
+                ).first()
+                if existing_request:
+                    messages.info(request, 'You already have an active request for these dates.')
+                    return redirect('my_bookings')
+
+                if not is_available(
+                    locked_item,
+                    form.cleaned_data['start_date'],
+                    form.cleaned_data['end_date'],
+                ):
+                    form.add_error(None, 'Those dates are no longer available. Please choose different dates.')
+                    return render(request, 'bookings/booking_form.html', {
+                        'form': form,
+                        'item': item,
+                        'max_days': Booking.MAX_DAYS,
+                    })
+
+                booking = form.save(commit=False)
+                booking.item = locked_item
+                booking.renter = request.user
+                booking.total_price = locked_item.daily_price * booking.days
+                booking.agreement_accepted_at = timezone.now()
+                booking.agreement_version = 'rental-terms-2026-11'
+                booking.save()
+                BookingAlert.objects.create(
+                    recipient=locked_item.owner,
+                    booking=booking,
+                    kind=BookingAlert.Kind.GEAR_REQUESTED,
+                    message=(
+                        f'{request.user.get_full_name() or request.user.username} '
+                        f'requested {locked_item.title} for {booking.start_date} to {booking.end_date}.'
+                    )[:320],
+                )
             messages.success(
                 request, 'Request sent! The lender will approve or decline it.'
             )
@@ -125,6 +161,10 @@ def booking_review(request, pk):
 
 @verified_required
 def booking_alert_list(request):
+    BookingAlert.objects.filter(
+        recipient=request.user,
+        read_at__isnull=True,
+    ).update(read_at=timezone.now())
     alerts = BookingAlert.objects.filter(recipient=request.user).select_related(
         'booking', 'booking__item'
     ).order_by(F('read_at').asc(nulls_first=True), '-created_at', '-id')
@@ -228,7 +268,7 @@ def booking_photo_upload(request, pk, stage):
             kind=kind,
             message=(
                 f'{uploader_name} added the {stage} photo for {booking.item.title}. '
-                f'Review it and confirm or flag an issue.'
+                'Review it and confirm or flag an issue.'
             )[:320],
         )
         messages.success(request, f'{stage.title()} condition photo added.')
@@ -382,6 +422,27 @@ def booking_rental_action(request, pk, action):
                         update_fields.append('rental_status')
                         should_release = action == 'return'
                     booking.save(update_fields=update_fields)
+                    if booking.rental_status in (
+                        Booking.RentalStatus.PICKED_UP,
+                        Booking.RentalStatus.RETURNED,
+                    ):
+                        is_pickup = booking.rental_status == Booking.RentalStatus.PICKED_UP
+                        BookingAlert.objects.bulk_create([
+                            BookingAlert(
+                                recipient=participant,
+                                booking=booking,
+                                kind=(
+                                    BookingAlert.Kind.PICKUP_CONFIRMED if is_pickup
+                                    else BookingAlert.Kind.DROPOFF_CONFIRMED
+                                ),
+                                message=(
+                                    f'Pickup is confirmed for {booking.item.title}.'
+                                    if is_pickup else
+                                    f'Drop-off is confirmed for {booking.item.title}.'
+                                ),
+                            )
+                            for participant in (booking.renter, booking.item.owner)
+                        ])
                     messages.success(
                         request,
                         'Pickup confirmed.' if action == 'pickup'
@@ -631,6 +692,12 @@ def booking_action(request, pk, action):
             else:
                 booking.status = Booking.Status.APPROVED
                 booking.save(update_fields=['status', 'updated_at'])
+                BookingAlert.objects.create(
+                    recipient=booking.renter,
+                    booking=booking,
+                    kind=BookingAlert.Kind.REQUEST_APPROVED,
+                    message=f'Your request for {booking.item.title} was approved.',
+                )
                 messages.success(request, 'Request approved.')
 
         elif action == 'decline':

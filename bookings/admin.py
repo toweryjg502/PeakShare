@@ -7,7 +7,6 @@ import stripe
 from django.utils.html import format_html
 
 from .models import BlackoutDate, Booking, BookingAlert, BookingReview, ConditionPhoto
-from listings.templatetags.height_format import feet_inches
 
 
 class BookingAdminForm(forms.ModelForm):
@@ -64,9 +63,9 @@ class BookingAdmin(admin.ModelAdmin):
     )
     inlines = (ConditionPhotoInline,)
     list_select_related = ('item', 'renter', 'dispute_reported_by', 'cancelled_by')
-    exclude = ('renter_height_cm',)
+    exclude = ('renter_height_cm', 'renter_weight_lb', 'renter_shoe_size_us')
     readonly_fields = (
-        'renter_height_display', 'refund_attempt_count',
+        'refund_attempt_count',
         'refund_last_attempt_at', 'refund_last_error', 'dispute_resolved_at',
         'dispute_resolved_by',
     )
@@ -135,12 +134,6 @@ class BookingAdmin(admin.ModelAdmin):
             f'Refunds: {succeeded} confirmed, {pending} processing, {failed} need review.',
             level=messages.WARNING if failed else messages.SUCCESS,
         )
-
-    @admin.display(description='Renter height')
-    def renter_height_display(self, obj):
-        if obj is None:
-            return '—'
-        return feet_inches(obj.renter_height_cm)
 
     @admin.display(description='Dispute reason')
     def dispute_summary(self, obj):

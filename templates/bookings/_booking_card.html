@@ -1,4 +1,3 @@
-{% load height_format %}
 <div class="card" id="booking-{{ b.pk }}">
     <p>
         <a href="{% url 'item_detail' b.item.pk %}">{{ b.item.title }}</a>
@@ -10,9 +9,6 @@
        ({{ b.days }} day{{ b.days|pluralize }}) &middot; ${{ b.total_price }}</p>
     <p>Status: <span class="badge status-{{ b.status }}">{{ b.get_status_display }}</span></p>
     <p>Payment: {{ b.get_payment_status_display }} · Rental: {{ b.get_rental_status_display }}</p>
-    {% if role == 'lender' %}
-        <p><strong>Renter fit details:</strong> {{ b.renter_height_cm|feet_inches }} · {{ b.renter_weight_lb }} lb · US shoe {{ b.renter_shoe_size_us }}</p>
-    {% endif %}
     {% if b.status == 'cancelled' and b.cancellation_reason %}<p>Cancellation reason: {{ b.cancellation_reason }}</p>{% endif %}
     {% if b.payment_status == 'paid' %}
         {% include 'bookings/_rental_progress.html' with b=b role=role %}
