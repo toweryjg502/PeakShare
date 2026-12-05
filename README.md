@@ -24,7 +24,7 @@ Lenders can list gear and set availability. Renters can browse listings, request
 
 ## Features
 
-- **Campus accounts:** registration restricted to `@appstate.edu` email addresses, with single-use verification links.
+- **Campus accounts:** registration accepts email addresses ending in `@appstate.edu`; the class demo does not verify inbox ownership.
 - **Winter gear listings:** categories, descriptions, daily prices, condition, pickup instructions, photos, equipment length, boot size, and optional rider fit ranges.
 - **Browse and search:** filter by keyword, category, condition, price range, and availability dates; sort by newest, price, or title.
 - **Booking and availability:** date requests, lender approval, blackout dates, and conflict checks.
@@ -89,7 +89,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) to browse, or [http://127.0.0.1:8000/accounts/register/](http://127.0.0.1:8000/accounts/register/) to create an account. In local development, verification email is printed in the Django terminal.
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) to browse, or [http://127.0.0.1:8000/accounts/register/](http://127.0.0.1:8000/accounts/register/) to create an account. Registration activates accounts with an `@appstate.edu` address immediately for the class demo.
 
 To create a Django admin account, run `python manage.py createsuperuser` and visit [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/).
 
@@ -99,13 +99,13 @@ The app uses a local SQLite database unless `DATABASE_URL` is set. A new local d
 
 Production settings default to HTTPS redirects and secure session/CSRF cookies when `DEBUG=False`. Before deploying, configure the environment with a strong `SECRET_KEY`, `DEBUG=False`, the production `ALLOWED_HOSTS`, a persistent PostgreSQL `DATABASE_URL`, and the public site origin in `CSRF_TRUSTED_ORIGINS` (include the scheme, such as `https://peakshare.example`). Keep Stripe keys in test mode until payment handling and marketplace terms are approved.
 
-In development and the Render class demo, the console email backend is used. It prints verification emails to the logs and outputs the verification URL on a separate line for easy copying or opening. Render Free blocks outbound SMTP ports; sending real email requires an email API provider and a verified sender domain. Configure persistent `MEDIA_ROOT` storage before launch; user-uploaded photos must survive application restarts and deployments. Set `STATIC_ROOT` and run `python manage.py collectstatic` as part of deployment.
+The class demo uses an `@appstate.edu` address suffix check and does not send or verify email. This is a demo eligibility rule, not proof of inbox ownership. A public launch would need an email provider and an authenticated sender domain; Render Free blocks outbound SMTP ports. Configure persistent `MEDIA_ROOT` storage before launch; user-uploaded photos must survive application restarts and deployments. Set `STATIC_ROOT` and run `python manage.py collectstatic` as part of deployment.
 
 `SECURE_HSTS_SECONDS` defaults to `0`. Enable HSTS only after HTTPS works reliably for the production domain; use `SECURE_HSTS_INCLUDE_SUBDOMAINS` or `SECURE_HSTS_PRELOAD` only after confirming every affected host is HTTPS-ready. Set `TRUST_PROXY_SSL_HEADER=True` only when the trusted reverse proxy overwrites `X-Forwarded-Proto`. Run `python manage.py check --deploy` against the actual production environment before launch.
 
 ## Deploy the class demo to Render
 
-The repository includes a `render.yaml` Blueprint for a free Django web service. In Render, create a **Blueprint** from the GitHub repository containing this file and provide the Neon `DATABASE_URL` and Cloudinary `CLOUDINARY_URL` when prompted. After deployment, set `STRIPE_PUBLISHABLE_KEY` and `STRIPE_SECRET_KEY` to test-mode values in the service's Environment settings. Create a test-mode Stripe webhook for `https://<your-service>.onrender.com/bookings/stripe/webhook/` with the events listed in the Stripe testing instructions above, then add its `whsec_...` signing secret as `STRIPE_WEBHOOK_SECRET` in Render. Verification emails use the console backend for the class demo; Render logs show the verification URL on a separate line.
+The repository includes a `render.yaml` Blueprint for a free Django web service. In Render, create a **Blueprint** from the GitHub repository containing this file and provide the Neon `DATABASE_URL` and Cloudinary `CLOUDINARY_URL` when prompted. After deployment, set `STRIPE_PUBLISHABLE_KEY` and `STRIPE_SECRET_KEY` to test-mode values in the service's Environment settings. Create a test-mode Stripe webhook for `https://<your-service>.onrender.com/bookings/stripe/webhook/` with the events listed in the Stripe testing instructions above, then add its `whsec_...` signing secret as `STRIPE_WEBHOOK_SECRET` in Render. Registration checks that the address ends in `@appstate.edu` for the class demo.
 
 When `CLOUDINARY_URL` is set, listing and handoff photos use Cloudinary; local development without that variable continues to use local media storage. Render's free service uses an ephemeral filesystem, so do not use local media storage on Render. The first request after the service has been idle can also take about a minute because the free instance sleeps.
 
@@ -133,7 +133,7 @@ Stripe checkout is optional for running the site. Use test-mode credentials only
    ```
 
 4. Copy the `whsec_...` value printed by the CLI into `.env` as `STRIPE_WEBHOOK_SECRET`, then restart Django.
-5. Use two verified accounts. The lender must finish Stripe Connect payout setup. The lender approves a booking; the renter selects **Pay now**.
+5. Use two accounts registered with `@appstate.edu` addresses. The lender must finish Stripe Connect payout setup. The lender approves a booking; the renter selects **Pay now**.
 6. Use a Stripe test card such as `4242 4242 4242 4242`, with any future expiry and any three-digit CVC.
 
 The current test flow charges the rental amount at checkout. A renter or lender can cancel before pickup; for paid bookings, PeakShare requests a full Stripe refund and updates the booking when Stripe confirms it. After pickup and return are confirmed by both participants, the app attempts to transfer 90% of the rental amount to the lender's Stripe balance; the platform retains 10% before Stripe processing fees. The transfer is held if a participant flags a dispute. Refunds after pickup or lender payout are exceptional admin matters, not part of the normal cancellation flow. Test payouts and checkout do not mean the flow is ready for live payments.
@@ -144,7 +144,7 @@ Security deposits are not part of the launch plan. The app does not yet provide 
 
 ### Built
 
-- Campus email-restricted registration and single-use verification
+- Registration restricted to `@appstate.edu` address suffixes
 - Listings, listing photos, and category browsing
 - Booking requests, availability calendars, and blackout dates
 - Search, filters, and sorting
@@ -159,7 +159,7 @@ Security deposits are not part of the launch plan. The app does not yet provide 
 - [ ] Confirm `CLOUDINARY_URL` is set in Render and that a listing photo displays after upload.
 - [x] Keep Stripe in test mode and configure the public test webhook endpoint.
 - [x] Complete Stripe Connect test onboarding.
-- [x] Verify the demo account using the standalone link printed in Render logs.
+- [x] Allow demo accounts with an `@appstate.edu` address suffix; this does not verify inbox ownership.
 - [ ] Test checkout and webhook delivery, cancellation/refund, pickup/return, dispute review, and test payout without moving real money.
 - [ ] Create snowboard and ski listings plus renter/lender demo accounts, then rehearse the full journey before presenting. The migration seeds only the Snowboards and Skis categories for this demo.
 

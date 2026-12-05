@@ -5,20 +5,13 @@
 
 <div class="card">
     <p><strong>Email:</strong> {{ user.email }}</p>
-    <p><strong>Campus Status:</strong>
+    <p><strong>Campus Email:</strong>
         {% if user.is_verified %}
-            <span class="badge good">Verified Student</span>
+            <span class="badge good">App State address accepted</span>
         {% else %}
-            <span class="badge bad">Unverified</span>
+            <span class="badge bad">@appstate.edu required</span>
         {% endif %}
     </p>
-
-    {% if not user.is_verified %}
-        <form method="post" action="{% url 'resend_verification' %}">
-            {% csrf_token %}
-            <button type="submit">Resend verification email</button>
-        </form>
-    {% endif %}
 </div>
 
 <div class="card">
@@ -41,7 +34,7 @@
             </form>
         {% endif %}
     {% else %}
-        <p>Verify your campus email before setting up lender payouts.</p>
+        <p>An @appstate.edu address is required before setting up lender payouts.</p>
     {% endif %}
 </div>
 
