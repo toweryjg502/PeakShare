@@ -68,8 +68,7 @@ class ItemForm(forms.ModelForm):
     def clean(self):
         cleaned = super().clean()
         length = cleaned.get('equipment_length_cm')
-        boot_size = cleaned.get('boot_size_us')
-        estimate = estimate_snowboard_fit(length, boot_size)
+        estimate = estimate_snowboard_fit(length)
         if estimate:
             self.instance.rider_height_min_cm = estimate['height_min_cm']
             self.instance.rider_height_max_cm = estimate['height_max_cm']
@@ -122,7 +121,7 @@ class ItemEditForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        estimate = estimate_snowboard_fit(cleaned.get('equipment_length_cm'), cleaned.get('boot_size_us'))
+        estimate = estimate_snowboard_fit(cleaned.get('equipment_length_cm'))
         if estimate:
             self.instance.rider_height_min_cm = estimate['height_min_cm']
             self.instance.rider_height_max_cm = estimate['height_max_cm']

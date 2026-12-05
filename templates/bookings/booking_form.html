@@ -15,7 +15,6 @@
             {% if item.boot_size_us %}<p>Included boot size: US {{ item.boot_size_us }}</p>{% endif %}
             {% if item.rider_height_min_cm or item.rider_height_max_cm %}<p>Recommended height: {{ item.rider_height_min_cm|feet_inches }}–{{ item.rider_height_max_cm|feet_inches }}</p>{% endif %}
             {% if item.rider_weight_min_lb or item.rider_weight_max_lb %}<p>Recommended weight: {{ item.rider_weight_min_lb|default:'—' }}–{{ item.rider_weight_max_lb|default:'—' }} lb</p>{% endif %}
-            <p>{{ snowboard_boot_note }}</p>
         </div>
     {% endif %}
     <div class="card">

@@ -13,7 +13,6 @@ from django.conf import settings
 
 from accounts.decorators import verified_required
 from listings.models import Item
-from listings.fit import snowboard_boot_note
 
 from .availability import is_available
 from .forms import (
@@ -51,7 +50,6 @@ def booking_request(request, item_pk):
     return render(request, 'bookings/booking_form.html', {
         'form': form,
         'item': item,
-        'snowboard_boot_note': snowboard_boot_note(item.boot_size_us),
         'max_days': Booking.MAX_DAYS,
     })
 

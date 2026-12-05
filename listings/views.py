@@ -12,7 +12,6 @@ from accounts.decorators import verified_required
 
 from .forms import ItemEditForm, ItemForm
 from .models import Category, Item, ItemPhoto
-from .fit import snowboard_boot_note
 
 from bookings.availability import unavailable_ranges
 
@@ -114,7 +113,6 @@ def item_detail(request, pk):
         raise Http404
     return render(request, 'listings/item_detail.html', {
         'item': item,
-        'snowboard_boot_note': snowboard_boot_note(item.boot_size_us),
         'unavailable': unavailable_ranges(item),
         'owner_reviews': item.owner.received_reviews.filter(
             reviewer__isnull=False

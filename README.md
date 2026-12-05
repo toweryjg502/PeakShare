@@ -36,7 +36,7 @@ Lenders can list gear and set availability. Renters can browse listings, request
 - **Admin:** Django admin pages for listings, bookings, condition photos, alerts, reviews, and disputes.
 - **Rental terms acknowledgment:** booking requests record acceptance of the displayed rental terms. This is not a legal liability waiver.
 - **Fit details:** renters provide height in feet and inches, weight, and US shoe size with a request; lenders can compare these with listing fit details. Fit guidance is not a guarantee of suitability.
-- **Snowboard fit estimate:** listing length generates a rough rider height and weight range, while US boot size generates a board-width reminder. Model-specific manufacturer charts take precedence.
+- **Snowboard fit estimate:** listing length generates an estimated rider height and weight range; listings can also record the included US boot size.
 
 ## Tech stack
 
