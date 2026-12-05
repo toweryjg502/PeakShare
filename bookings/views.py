@@ -92,10 +92,14 @@ def booking_request(request, item_pk):
 
 @verified_required
 def my_bookings(request):
-    mine = Booking.objects.filter(renter=request.user).select_related(
+    mine = Booking.objects.filter(renter=request.user).exclude(
+        status=Booking.Status.DECLINED
+    ).select_related(
         'item', 'item__owner'
     ).prefetch_related('condition_photos', 'condition_photos__uploaded_by')
-    incoming = Booking.objects.filter(item__owner=request.user).select_related(
+    incoming = Booking.objects.filter(item__owner=request.user).exclude(
+        status=Booking.Status.DECLINED
+    ).select_related(
         'item', 'renter'
     ).prefetch_related('condition_photos', 'condition_photos__uploaded_by')
     def prepare_bookings(queryset):
