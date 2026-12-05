@@ -113,6 +113,13 @@ class Booking(models.Model):
     def days(self):
         return (self.end_date - self.start_date).days + 1
 
+    @property
+    def messaging_active(self):
+        return (
+            self.status in (self.Status.PENDING, self.Status.APPROVED)
+            and self.rental_status != self.RentalStatus.COMPLETED
+        )
+
     def clean(self):
         if self.start_date and self.end_date and self.end_date < self.start_date:
             raise ValidationError('The end date cannot be before the start date.')
@@ -164,6 +171,7 @@ class ConditionPhoto(models.Model):
 
 class BookingAlert(models.Model):
     class Kind(models.TextChoices):
+        MESSAGE = 'message', 'New message'
         GEAR_REQUESTED = 'gear_requested', 'Gear requested'
         REQUEST_APPROVED = 'request_approved', 'Request approved'
         PICKUP_CONFIRMED = 'pickup_confirmed', 'Pickup confirmed'
@@ -190,6 +198,24 @@ class BookingAlert(models.Model):
 
     def __str__(self):
         return f'{self.get_kind_display()} for {self.recipient}'
+
+
+class BookingMessage(models.Model):
+    booking = models.ForeignKey(
+        Booking, on_delete=models.CASCADE, related_name='messages'
+    )
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+        related_name='sent_booking_messages',
+    )
+    body = models.TextField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at', 'id']
+
+    def __str__(self):
+        return f'Message for booking {self.booking_id} from {self.sender}'
 
 
 class BookingReview(models.Model):

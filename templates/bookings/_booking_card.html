@@ -7,8 +7,34 @@
     </p>
     <p>{{ b.start_date }} to {{ b.end_date }}
        ({{ b.days }} day{{ b.days|pluralize }}) &middot; ${{ b.total_price }}</p>
+    <p class="muted">Return by 8:00 p.m. local time on {{ b.end_date }}.</p>
     <p>Status: <span class="badge status-{{ b.status }}">{{ b.get_status_display }}</span></p>
     <p>Payment: {{ b.get_payment_status_display }} · Rental: {{ b.get_rental_status_display }}</p>
+    {% if b.messaging_active or b.booking_messages %}
+        <details class="booking-messages" id="messages-{{ b.pk }}"{% if b.open_messages %} open{% endif %}>
+            <summary>Messages ({{ b.booking_messages|length }})</summary>
+            <div class="booking-message-thread">
+                {% for message in b.booking_messages %}
+                    <article class="booking-message">
+                        <p class="muted"><strong>{% if message.sender_id == user.pk %}You{% else %}{{ message.sender.get_full_name|default:message.sender.username }}{% endif %}</strong> · {{ message.created_at|date:'M j, g:i A' }}</p>
+                        <p>{{ message.body|linebreaksbr }}</p>
+                    </article>
+                {% empty %}
+                    <p class="muted">No messages yet. Use this thread to coordinate pickup and return.</p>
+                {% endfor %}
+                {% if b.messaging_active %}
+                    <form method="post" action="{% url 'booking_message_send' b.pk %}">
+                        {% csrf_token %}
+                        <label for="booking-message-{{ b.pk }}">Message your {% if role == 'lender' %}renter{% else %}lender{% endif %}</label>
+                        <textarea id="booking-message-{{ b.pk }}" name="body" rows="2" maxlength="2000" required></textarea>
+                        <button type="submit">Send message</button>
+                    </form>
+                {% else %}
+                    <p class="muted">This booking is closed. You can still view its messages.</p>
+                {% endif %}
+            </div>
+        </details>
+    {% endif %}
     {% if b.status == 'cancelled' and b.cancellation_reason %}<p>Cancellation reason: {{ b.cancellation_reason }}</p>{% endif %}
     {% if b.payment_status == 'paid' %}
         {% include 'bookings/_rental_progress.html' with b=b role=role %}

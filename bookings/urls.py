@@ -9,6 +9,7 @@ urlpatterns = [
     path('alerts/<int:alert_pk>/open/', views.booking_alert_open, name='booking_alert_open'),
     path('stripe/webhook/', views.stripe_webhook, name='stripe_webhook'),
     path('request/<int:item_pk>/', views.booking_request, name='booking_request'),
+    path('<int:pk>/messages/send/', views.booking_message_send, name='booking_message_send'),
     path('<int:pk>/checkout/', views.booking_checkout, name='booking_checkout'),
     path('<int:pk>/review/', views.booking_review, name='booking_review'),
     path('<int:pk>/photo/<slug:stage>/', views.booking_photo_upload, name='booking_photo_upload'),

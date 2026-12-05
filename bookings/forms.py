@@ -41,6 +41,17 @@ class BookingRequestForm(forms.ModelForm):
             )
         return cleaned
 
+
+class BookingMessageForm(forms.Form):
+    body = forms.CharField(
+        max_length=2000,
+        widget=forms.Textarea(attrs={
+            'rows': 2,
+            'placeholder': 'Coordinate pickup, return, or other booking details.',
+        }),
+    )
+
+
 class BlackoutDateForm(forms.ModelForm):
     class Meta:
         model = BlackoutDate

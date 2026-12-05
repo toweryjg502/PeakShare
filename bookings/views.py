@@ -16,10 +16,12 @@ from listings.models import Item
 
 from .availability import is_available
 from .forms import (
-    BlackoutDateForm, BookingCancelForm, BookingRequestForm, BookingReviewForm,
-    ConditionPhotoForm, DisputeForm,
+    BlackoutDateForm, BookingCancelForm, BookingMessageForm, BookingRequestForm,
+    BookingReviewForm, ConditionPhotoForm, DisputeForm,
 )
-from .models import BlackoutDate, Booking, BookingAlert, BookingReview, ConditionPhoto
+from .models import (
+    BlackoutDate, Booking, BookingAlert, BookingMessage, BookingReview, ConditionPhoto,
+)
 from .stripe_payments import create_checkout_session, create_lender_transfer
 
 logger = logging.getLogger(__name__)
@@ -92,16 +94,21 @@ def booking_request(request, item_pk):
 
 @verified_required
 def my_bookings(request):
+    open_messages_for = request.GET.get('open_messages', '')
     mine = Booking.objects.filter(renter=request.user).exclude(
         status=Booking.Status.DECLINED
     ).select_related(
         'item', 'item__owner'
-    ).prefetch_related('condition_photos', 'condition_photos__uploaded_by')
+    ).prefetch_related(
+        'condition_photos', 'condition_photos__uploaded_by', 'messages', 'messages__sender'
+    )
     incoming = Booking.objects.filter(item__owner=request.user).exclude(
         status=Booking.Status.DECLINED
     ).select_related(
         'item', 'renter'
-    ).prefetch_related('condition_photos', 'condition_photos__uploaded_by')
+    ).prefetch_related(
+        'condition_photos', 'condition_photos__uploaded_by', 'messages', 'messages__sender'
+    )
     def prepare_bookings(queryset):
         bookings = list(queryset)
         for booking in bookings:
@@ -115,6 +122,8 @@ def my_bookings(request):
                 (photo for photo in photos if photo.stage == ConditionPhoto.Stage.RETURN
                  and photo.uploaded_by_id == booking.item.owner_id), None
             )
+            booking.booking_messages = list(booking.messages.all())
+            booking.open_messages = str(booking.pk) == open_messages_for
         return bookings
 
     return render(request, 'bookings/my_bookings.html', {
@@ -192,7 +201,55 @@ def booking_alert_open(request, alert_pk):
     if alert.read_at is None:
         alert.read_at = timezone.now()
         alert.save(update_fields=['read_at'])
+    if alert.kind == BookingAlert.Kind.MESSAGE:
+        return redirect(
+            f"{reverse('my_bookings')}?open_messages={alert.booking_id}"
+            f"#messages-{alert.booking_id}"
+        )
     return redirect(f"{reverse('my_bookings')}#booking-{alert.booking_id}")
+
+
+@verified_required
+@require_POST
+def booking_message_send(request, pk):
+    booking = _booking_for_participant(request, pk)
+    if not booking.messaging_active:
+        messages.error(request, 'Messaging is available only while a booking is active.')
+        return redirect(f"{reverse('my_bookings')}#booking-{booking.pk}")
+
+    form = BookingMessageForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, 'Enter a message of up to 2,000 characters.')
+        return redirect(f"{reverse('my_bookings')}#booking-{booking.pk}")
+
+    with transaction.atomic():
+        booking = Booking.objects.select_for_update().select_related(
+            'item', 'item__owner', 'renter'
+        ).get(pk=booking.pk)
+        if request.user.pk not in (booking.renter_id, booking.item.owner_id):
+            raise Http404
+        if not booking.messaging_active:
+            messages.error(request, 'Messaging is available only while a booking is active.')
+            return redirect(f"{reverse('my_bookings')}#booking-{booking.pk}")
+
+        BookingMessage.objects.create(
+            booking=booking,
+            sender=request.user,
+            body=form.cleaned_data['body'],
+        )
+        recipient = booking.item.owner if request.user.pk == booking.renter_id else booking.renter
+        sender_name = request.user.get_full_name() or request.user.get_username()
+        BookingAlert.objects.create(
+            recipient=recipient,
+            booking=booking,
+            kind=BookingAlert.Kind.MESSAGE,
+            message=f'New message from {sender_name} about {booking.item.title}.'[:320],
+        )
+
+    messages.success(request, 'Message sent.')
+    return redirect(
+        f"{reverse('my_bookings')}?open_messages={booking.pk}#messages-{booking.pk}"
+    )
 
 
 def _booking_for_participant(request, pk):

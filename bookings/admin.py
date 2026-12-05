@@ -6,7 +6,9 @@ from django.utils import timezone
 import stripe
 from django.utils.html import format_html
 
-from .models import BlackoutDate, Booking, BookingAlert, BookingReview, ConditionPhoto
+from .models import (
+    BlackoutDate, Booking, BookingAlert, BookingMessage, BookingReview, ConditionPhoto,
+)
 
 
 class BookingAdminForm(forms.ModelForm):
@@ -158,6 +160,14 @@ class BookingAlertAdmin(admin.ModelAdmin):
     list_display = ('recipient', 'booking', 'kind', 'created_at', 'read_at')
     list_filter = ('kind', 'read_at')
     search_fields = ('recipient__username', 'booking__item__title', 'message')
+
+
+@admin.register(BookingMessage)
+class BookingMessageAdmin(admin.ModelAdmin):
+    list_display = ('booking', 'sender', 'created_at')
+    list_filter = ('created_at',)
+    search_fields = ('booking__item__title', 'sender__username', 'body')
+    readonly_fields = ('booking', 'sender', 'body', 'created_at')
 
 
 @admin.register(BookingReview)
