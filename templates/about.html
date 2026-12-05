@@ -25,7 +25,7 @@
     </article>
     <article class="card">
         <h3>Rent an item</h3>
-        <p>Open a listing to review equipment-specific details and pickup instructions. Snowboards show board length, US boot size, and an approximate fit estimate. Skis can show ski length, waist width, ski boot and binding measurements, plus optional lender-provided fit guidance. Check the exact ski model’s manufacturer chart and have a qualified ski technician verify boot and binding compatibility and settings. PeakShare does not ask renters for body measurements.</p>
+        <p>Open a listing to review its equipment length, included boot size, and pickup instructions. Snowboards show an approximate fit estimate. Ski fit is not calculated; check the exact ski model’s manufacturer chart and have a qualified ski technician verify boot and binding compatibility and settings. PeakShare does not ask renters for body measurements.</p>
         {% if user.is_authenticated %}<a href="{% url 'my_bookings' %}">View My bookings</a>{% else %}<a href="{% url 'login' %}">Log in to request gear</a>{% endif %}
     </article>
     <article class="card">

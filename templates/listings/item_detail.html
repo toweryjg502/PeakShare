@@ -42,17 +42,12 @@
     <p class="price">${{ item.daily_price }}/day</p>
     <p><strong>Category:</strong> {{ item.category.name }}</p>
     <p><strong>Condition:</strong> {{ item.get_condition_display }}</p>
-    {% if item.equipment_length_cm or item.boot_size_us or item.ski_waist_width_mm or item.ski_boot_size_mondo or item.ski_boot_sole_length_mm or item.ski_binding_din_min or item.ski_binding_din_max or item.rider_height_min_cm or item.rider_height_max_cm or item.rider_weight_min_lb or item.rider_weight_max_lb %}
+    {% if item.equipment_length_cm or item.boot_size_us or item.ski_boot_size_mondo or item.rider_height_min_cm or item.rider_height_max_cm or item.rider_weight_min_lb or item.rider_weight_max_lb %}
         <h3>Fit and equipment details</h3>
         {% if item.equipment_length_cm %}<p><strong>{% if item.category.slug == 'skis' %}Ski{% else %}Snowboard{% endif %} length:</strong> {{ item.equipment_length_cm }} cm</p>{% endif %}
         {% if item.category.slug == 'skis' %}
-            {% if item.ski_waist_width_mm %}<p><strong>Ski waist width:</strong> {{ item.ski_waist_width_mm }} mm</p>{% endif %}
             {% if item.ski_boot_size_mondo %}<p><strong>Included ski boot size:</strong> {{ item.ski_boot_size_mondo }} Mondo Point</p>{% endif %}
-            {% if item.ski_boot_sole_length_mm %}<p><strong>Boot sole length:</strong> {{ item.ski_boot_sole_length_mm }} mm</p>{% endif %}
-            {% if item.ski_binding_din_min or item.ski_binding_din_max %}<p><strong>Binding DIN range:</strong> {{ item.ski_binding_din_min|default:'—' }}–{{ item.ski_binding_din_max|default:'—' }}. This is the binding’s marked range, not a setting recommendation.</p>{% endif %}
-            {% if item.rider_height_min_cm or item.rider_height_max_cm %}<p><strong>Lender-provided skier height guidance:</strong> {{ item.rider_height_min_cm|feet_inches }}–{{ item.rider_height_max_cm|feet_inches }}</p>{% endif %}
-            {% if item.rider_weight_min_lb or item.rider_weight_max_lb %}<p><strong>Lender-provided skier weight guidance:</strong> {{ item.rider_weight_min_lb|default:'—' }}–{{ item.rider_weight_max_lb|default:'—' }} lb</p>{% endif %}
-            <p class="muted">Verify ski fit against the exact model’s manufacturer chart. Have a qualified ski technician check boot and binding compatibility and settings.</p>
+            <p class="muted">Check ski sizing against the exact model’s manufacturer chart. Have a qualified ski technician verify boot and binding compatibility and settings.</p>
         {% else %}
         {% if item.boot_size_us %}<p><strong>Included snowboard boot size:</strong> US {{ item.boot_size_us }}</p>{% endif %}
         {% if item.rider_height_min_cm or item.rider_height_max_cm %}<p><strong>Recommended height:</strong> {{ item.rider_height_min_cm|feet_inches }}–{{ item.rider_height_max_cm|feet_inches }}</p>{% endif %}

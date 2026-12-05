@@ -38,7 +38,7 @@ Lenders can list gear and set availability. Renters can browse listings, request
 - **Admin:** Django admin pages for listings, bookings, condition photos, alerts, reviews, and disputes.
 - **Demo winter-sports risk acknowledgment:** booking requests record acceptance time and a terms version. The draft is for class demonstration only and has not been reviewed for real rentals.
 - **Return deadline:** renters are asked to return gear by 8:00 p.m. local time on the final rental date. The demo displays this rule but does not automatically enforce the cutoff.
-- **Equipment-specific details:** snowboard listings use board length, included US snowboard boot size, and the existing approximate board-length fit estimate. Ski listings use ski length, waist width, optional ski boot Mondo size and sole length, and the binding's marked DIN range. Lenders may add skier height and weight guidance; the app does not calculate ski fit or binding settings.
+- **Equipment-specific details:** snowboard listings ask for board length and included US snowboard boot size, with an approximate board-length fit estimate. Ski listings ask for ski length and included ski boot Mondo size; the app does not calculate ski fit or binding settings.
 
 ## Tech stack
 

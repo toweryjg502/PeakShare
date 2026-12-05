@@ -5,7 +5,7 @@
 
 <div class="card form-card">
     <h1>{{ heading|default:"List an Item" }}</h1>
-    <p class="muted">Listing details change with the selected category. Snowboard fit is estimated from board length; ski fit guidance is entered by the lender and should be checked against the exact ski maker chart.</p>
+    <p class="muted">Enter equipment length and, if boots are included, the matching boot size. Snowboard fit estimates are approximate; ski fit is not calculated.</p>
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
         {% if price_guidance %}<p id="price-guidance" class="muted" aria-live="polite"></p>{{ price_guidance|json_script:"price-guidance-data" }}{% endif %}
@@ -19,7 +19,7 @@
     const category = document.getElementById('id_category');
     const length = document.getElementById('id_equipment_length_cm');
     const output = document.getElementById('fit-estimate');
-    const skiFields = document.querySelectorAll('[data-ski-field], [data-ski-fit-field]');
+    const skiFields = document.querySelectorAll('[data-ski-field]');
     const boardFields = document.querySelectorAll('[data-board-field]');
     const feetInches = cm => {
         const total = Math.round(cm / 2.54);
@@ -60,6 +60,7 @@
     const condition = document.getElementById('id_condition');
     const price = document.getElementById('id_daily_price');
     const output = document.getElementById('price-guidance');
+    price.closest('p').after(output);
     let userEditedPrice = price.value !== '';
     function update() {
         const suggested = suggestions[condition.value];

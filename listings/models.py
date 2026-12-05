@@ -50,32 +50,17 @@ class Item(models.Model):
         max_digits=4, decimal_places=1, null=True, blank=True,
         help_text='US boot size, if boots are included.',
     )
-    ski_waist_width_mm = models.PositiveSmallIntegerField(
-        null=True, blank=True, help_text='Ski waist width in millimeters.',
-    )
     ski_boot_size_mondo = models.DecimalField(
         max_digits=4, decimal_places=1, null=True, blank=True,
         help_text='Mondo Point size if ski boots are included.',
     )
-    ski_boot_sole_length_mm = models.PositiveSmallIntegerField(
-        null=True, blank=True,
-        help_text='Boot sole length in millimeters for binding compatibility.',
-    )
-    ski_binding_din_min = models.DecimalField(
-        max_digits=4, decimal_places=1, null=True, blank=True,
-        help_text='Lowest DIN value marked on the binding; not a recommended setting.',
-    )
-    ski_binding_din_max = models.DecimalField(
-        max_digits=4, decimal_places=1, null=True, blank=True,
-        help_text='Highest DIN value marked on the binding; not a recommended setting.',
-    )
     rider_height_min_cm = models.PositiveSmallIntegerField(
         null=True, blank=True,
-        help_text='Stored in centimeters; snowboard estimate or optional lender-provided ski guidance.',
+        help_text='Snowboard estimate stored in centimeters; display to users in feet and inches.',
     )
     rider_height_max_cm = models.PositiveSmallIntegerField(
         null=True, blank=True,
-        help_text='Stored in centimeters; snowboard estimate or optional lender-provided ski guidance.',
+        help_text='Snowboard estimate stored in centimeters; display to users in feet and inches.',
     )
     rider_weight_min_lb = models.DecimalField(
         max_digits=5, decimal_places=1, null=True, blank=True,
@@ -106,18 +91,8 @@ class Item(models.Model):
             errors['rider_height_max_cm'] = 'Maximum height must be at least the minimum height.'
         if self.rider_weight_min_lb and self.rider_weight_max_lb and self.rider_weight_min_lb > self.rider_weight_max_lb:
             errors['rider_weight_max_lb'] = 'Maximum weight must be at least the minimum weight.'
-        if self.ski_waist_width_mm is not None and not 40 <= self.ski_waist_width_mm <= 150:
-            errors['ski_waist_width_mm'] = 'Enter a ski waist width between 40 and 150 mm.'
-        if self.ski_boot_sole_length_mm is not None and not 180 <= self.ski_boot_sole_length_mm <= 400:
-            errors['ski_boot_sole_length_mm'] = 'Enter a boot sole length between 180 and 400 mm.'
         if self.ski_boot_size_mondo is not None and not 15 <= self.ski_boot_size_mondo <= 35:
             errors['ski_boot_size_mondo'] = 'Enter a Mondo Point size between 15 and 35.'
-        for name in ('ski_binding_din_min', 'ski_binding_din_max'):
-            value = getattr(self, name)
-            if value is not None and not Decimal('0.5') <= value <= Decimal('20'):
-                errors[name] = 'Enter a binding DIN range value between 0.5 and 20.'
-        if self.ski_binding_din_min and self.ski_binding_din_max and self.ski_binding_din_min > self.ski_binding_din_max:
-            errors['ski_binding_din_max'] = 'Maximum binding DIN range must be at least the minimum.'
         if errors:
             raise ValidationError(errors)
 
