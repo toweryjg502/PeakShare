@@ -153,12 +153,15 @@ Security deposits are not part of the launch plan. The app does not yet provide 
 - Dispute flagging and admin review
 - Dual-sided reviews and category-based price suggestions
 
-### Remaining before the class demonstration
+### Demo readiness checklist
 
-- Deploy the demo to a Django host and configure its environment variables, HTTPS, static files, Neon connection, and Cloudinary storage. The current code still uses local Django image fields, so Cloudinary must be integrated before relying on hosted photo uploads.
-- Keep Stripe in test mode. Configure the public test webhook endpoint, use test accounts/cards, and verify checkout, cancellation/refund, pickup/return, dispute, and payout scenarios without moving real money.
-- Use the standalone verification URL in Render logs while the service uses the console email backend.
-- Seed representative listings and demo accounts, then rehearse the full renter/lender journey before presenting.
+- [x] Deploy the demo to Render with Neon, HTTPS, and static files configured.
+- [ ] Confirm `CLOUDINARY_URL` is set in Render and that a listing photo displays after upload.
+- [x] Keep Stripe in test mode and configure the public test webhook endpoint.
+- [x] Complete Stripe Connect test onboarding.
+- [x] Verify the demo account using the standalone link printed in Render logs.
+- [ ] Test checkout and webhook delivery, cancellation/refund, pickup/return, dispute review, and test payout without moving real money.
+- [ ] Create snowboard and ski listings plus renter/lender demo accounts, then rehearse the full journey before presenting. The migration seeds only the Snowboards and Skis categories for this demo.
 
 ### Deferred unless PeakShare becomes a real public marketplace
 
