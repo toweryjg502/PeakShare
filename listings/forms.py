@@ -39,11 +39,30 @@ class MultipleImageField(forms.ImageField):
 class ItemForm(forms.ModelForm):
     equipment_length_cm = forms.IntegerField(
         required=False, min_value=80, max_value=220,
-        label='Snowboard length (cm)',
+        label='Equipment length (cm)',
     )
     boot_size_us = forms.DecimalField(
         required=False, min_value=1, max_value=20, decimal_places=1,
-        label='Boot size used for board fit (US)',
+        label='Included snowboard boot size (US)',
+    )
+    ski_waist_width_mm = forms.IntegerField(
+        required=False, min_value=40, max_value=150, label='Ski waist width (mm)',
+    )
+    ski_boot_size_mondo = forms.DecimalField(
+        required=False, min_value=15, max_value=35, decimal_places=1,
+        label='Included ski boot size (Mondo Point)',
+    )
+    ski_boot_sole_length_mm = forms.IntegerField(
+        required=False, min_value=180, max_value=400,
+        label='Ski boot sole length (mm)',
+    )
+    ski_binding_din_min = forms.DecimalField(
+        required=False, min_value=0.5, max_value=20, decimal_places=1,
+        label='Binding DIN range minimum',
+    )
+    ski_binding_din_max = forms.DecimalField(
+        required=False, min_value=0.5, max_value=20, decimal_places=1,
+        label='Binding DIN range maximum',
     )
     photos = MultipleImageField(
         help_text=f'Upload 1 to {Item.MAX_PHOTOS} photos (hold Ctrl or Cmd to select several). '
@@ -55,30 +74,82 @@ class ItemForm(forms.ModelForm):
         fields = (
             'category', 'title', 'description', 'daily_price',
             'condition', 'pickup_instructions', 'equipment_length_cm', 'boot_size_us',
+            'ski_waist_width_mm', 'ski_boot_size_mondo', 'ski_boot_sole_length_mm',
+            'ski_binding_din_min', 'ski_binding_din_max',
+            'rider_height_min_cm', 'rider_height_max_cm',
+            'rider_weight_min_lb', 'rider_weight_max_lb',
         )
 
         labels = {
-            'equipment_length_cm': 'Snowboard length (cm)',
+            'equipment_length_cm': 'Equipment length (cm)',
+            'rider_height_min_cm': 'Recommended skier height minimum (cm)',
+            'rider_height_max_cm': 'Recommended skier height maximum (cm)',
+            'rider_weight_min_lb': 'Recommended skier weight minimum (lb)',
+            'rider_weight_max_lb': 'Recommended skier weight maximum (lb)',
         }
 
         help_texts = {
-            'equipment_length_cm': 'Enter for a snowboard to fill the estimate below automatically. Leave blank for skis and other gear.',
+            'equipment_length_cm': 'Enter the length shown on the skis or snowboard.',
+            'boot_size_us': 'For snowboard boots included with this board; snowboard boots use US sizing.',
+            'rider_height_min_cm': 'Optional lender-provided guidance. Check the exact ski maker chart; this is not a fit guarantee.',
+            'rider_height_max_cm': 'Optional lender-provided guidance. Check the exact ski maker chart; this is not a fit guarantee.',
+            'rider_weight_min_lb': 'Optional lender-provided guidance. Binding setup must be checked by a qualified ski technician.',
+            'rider_weight_max_lb': 'Optional lender-provided guidance. Binding setup must be checked by a qualified ski technician.',
+            'ski_boot_sole_length_mm': 'Only if bindings are included. This is printed on many ski boots and is not the same as Mondo Point size.',
+            'ski_binding_din_min': 'Optional range printed on the binding. Do not enter a renter-specific setting.',
+            'ski_binding_din_max': 'Optional range printed on the binding. A qualified technician must set bindings for each skier.',
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        category = getattr(self.instance, 'category', None)
+        if category and category.slug == 'skis':
+            self.fields['equipment_length_cm'].label = 'Ski length (cm)'
+        elif category and category.slug == 'snowboards':
+            self.fields['equipment_length_cm'].label = 'Snowboard length (cm)'
+        for name in ('boot_size_us',):
+            self.fields[name].widget.attrs['data-board-field'] = 'true'
+        for name in ('ski_waist_width_mm', 'ski_boot_size_mondo', 'ski_boot_sole_length_mm',
+                     'ski_binding_din_min', 'ski_binding_din_max'):
+            self.fields[name].widget.attrs['data-ski-field'] = 'true'
+        for name in ('rider_height_min_cm', 'rider_height_max_cm',
+                     'rider_weight_min_lb', 'rider_weight_max_lb'):
+            self.fields[name].widget.attrs['data-ski-fit-field'] = 'true'
 
     def clean(self):
         cleaned = super().clean()
-        length = cleaned.get('equipment_length_cm')
-        estimate = estimate_snowboard_fit(length)
-        if estimate:
-            self.instance.rider_height_min_cm = estimate['height_min_cm']
-            self.instance.rider_height_max_cm = estimate['height_max_cm']
-            self.instance.rider_weight_min_lb = estimate['weight_min_lb']
-            self.instance.rider_weight_max_lb = estimate['weight_max_lb']
+        category = cleaned.get('category')
+        category_slug = category.slug if category else ''
+        if category_slug == 'snowboards':
+            estimate = estimate_snowboard_fit(cleaned.get('equipment_length_cm'))
+            if estimate:
+                cleaned['rider_height_min_cm'] = estimate['height_min_cm']
+                cleaned['rider_height_max_cm'] = estimate['height_max_cm']
+                cleaned['rider_weight_min_lb'] = estimate['weight_min_lb']
+                cleaned['rider_weight_max_lb'] = estimate['weight_max_lb']
+            else:
+                for name in ('rider_height_min_cm', 'rider_height_max_cm',
+                             'rider_weight_min_lb', 'rider_weight_max_lb'):
+                    cleaned[name] = None
+            for name in ('ski_waist_width_mm', 'ski_boot_size_mondo', 'ski_boot_sole_length_mm',
+                         'ski_binding_din_min', 'ski_binding_din_max'):
+                cleaned[name] = None
+        elif category_slug == 'skis':
+            for name in ('rider_height_min_cm', 'rider_height_max_cm',
+                         'rider_weight_min_lb', 'rider_weight_max_lb'):
+                cleaned[name] = cleaned.get(name)
+            cleaned['boot_size_us'] = None
         else:
-            self.instance.rider_height_min_cm = None
-            self.instance.rider_height_max_cm = None
-            self.instance.rider_weight_min_lb = None
-            self.instance.rider_weight_max_lb = None
+            for name in ('rider_height_min_cm', 'rider_height_max_cm',
+                         'rider_weight_min_lb', 'rider_weight_max_lb', 'ski_waist_width_mm',
+                         'ski_boot_size_mondo', 'ski_boot_sole_length_mm',
+                         'ski_binding_din_min', 'ski_binding_din_max', 'boot_size_us'):
+                cleaned[name] = None
+
+        din_min = cleaned.get('ski_binding_din_min')
+        din_max = cleaned.get('ski_binding_din_max')
+        if din_min and din_max and din_min > din_max:
+            self.add_error('ski_binding_din_max', 'Maximum binding DIN range must be at least the minimum.')
         return cleaned
 
     def clean_photos(self):
@@ -121,17 +192,6 @@ class ItemEditForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        estimate = estimate_snowboard_fit(cleaned.get('equipment_length_cm'))
-        if estimate:
-            self.instance.rider_height_min_cm = estimate['height_min_cm']
-            self.instance.rider_height_max_cm = estimate['height_max_cm']
-            self.instance.rider_weight_min_lb = estimate['weight_min_lb']
-            self.instance.rider_weight_max_lb = estimate['weight_max_lb']
-        else:
-            self.instance.rider_height_min_cm = None
-            self.instance.rider_height_max_cm = None
-            self.instance.rider_weight_min_lb = None
-            self.instance.rider_weight_max_lb = None
         if 'new_photos' in cleaned and 'remove_photos' in cleaned:
             remaining = (
                 self.instance.photos.count()

@@ -7,7 +7,10 @@ from .models import BlackoutDate, Booking, ConditionPhoto
 class BookingRequestForm(forms.ModelForm):
     agreement = forms.BooleanField(
         required=True,
-        label='I agree to the PeakShare rental terms shown above and will return the gear as agreed.',
+        label=(
+            'I have read and agree to the demo risk acknowledgment and rental terms, '
+            'and confirm that I am at least 18 years old.'
+        ),
     )
     class Meta:
         model = Booking

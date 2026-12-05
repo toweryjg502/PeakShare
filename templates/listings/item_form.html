@@ -5,25 +5,43 @@
 
 <div class="card form-card">
     <h1>{{ heading|default:"List an Item" }}</h1>
-    <p class="muted">PeakShare focuses on skis, snowboards, boots, and related winter sports gear. For snowboard listings, enter length and boot size to calculate a fit estimate automatically.</p>
+    <p class="muted">Listing details change with the selected category. Snowboard fit is estimated from board length; ski fit guidance is entered by the lender and should be checked against the exact ski maker chart.</p>
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
         {% if price_guidance %}<p id="price-guidance" class="muted" aria-live="polite">Suggested starting price is based on the average active listing in the selected category and adjusted for condition. You choose the final price.</p>{{ price_guidance|json_script:"price-guidance-data" }}{% endif %}
         {% if suggested_price %}<p class="muted">Suggested starting price for this category and condition: <strong>${{ suggested_price }}/day</strong>. You choose the final price.</p>{% endif %}
         {{ form.as_p }}
-        <p id="fit-estimate" class="muted" aria-live="polite">Enter a snowboard length to estimate rider height and weight.</p>
+        <p id="fit-estimate" class="muted" aria-live="polite"></p>
         <button type="submit">{{ submit_label|default:"Create Listing" }}</button>
     </form>
 </div>
 <script>
 (() => {
+    const category = document.getElementById('id_category');
     const length = document.getElementById('id_equipment_length_cm');
     const output = document.getElementById('fit-estimate');
+    const skiFields = document.querySelectorAll('[data-ski-field], [data-ski-fit-field]');
+    const boardFields = document.querySelectorAll('[data-board-field]');
     const feetInches = cm => {
         const total = Math.round(cm / 2.54);
         return `${Math.floor(total / 12)}'${total % 12}"`;
     };
     function update() {
+        const selectedCategory = category.options[category.selectedIndex]?.textContent.trim().toLowerCase();
+        const isSki = selectedCategory === 'skis';
+        const isSnowboard = selectedCategory === 'snowboards';
+        skiFields.forEach(field => { field.closest('p').hidden = !isSki; });
+        boardFields.forEach(field => { field.closest('p').hidden = !isSnowboard; });
+        const lengthLabel = document.querySelector('label[for="id_equipment_length_cm"]');
+        if (lengthLabel) lengthLabel.textContent = `${isSki ? 'Ski length' : isSnowboard ? 'Snowboard length' : 'Equipment length'} (cm):`;
+        if (isSki) {
+            output.textContent = 'For skis, enter any lender-provided height and weight guidance. Check the exact ski model’s manufacturer chart; this app does not calculate ski fit or binding settings.';
+            return;
+        }
+        if (!isSnowboard) {
+            output.textContent = '';
+            return;
+        }
         const cm = Number(length.value);
         if (cm) {
             output.textContent = `Estimated rider fit: ${feetInches(cm + 15)}–${feetInches(cm + 30)} tall, ${cm - 5}–${cm + 55} lb.`;
@@ -31,6 +49,7 @@
             output.textContent = 'Enter a snowboard length to estimate rider height and weight.';
         }
     }
+    category.addEventListener('change', update);
     length.addEventListener('input', update);
     update();
 })();

@@ -24,7 +24,7 @@ class ItemAdmin(admin.ModelAdmin):
     exclude = ('rider_height_min_cm', 'rider_height_max_cm')
     readonly_fields = ('recommended_rider_height',)
 
-    @admin.display(description='Estimated rider height')
+    @admin.display(description='Rider height guidance')
     def recommended_rider_height(self, obj):
         if obj is None:
             return '—'

@@ -36,10 +36,9 @@ Lenders can list gear and set availability. Renters can browse listings, request
 - **Reviews:** renter and lender can review each other after a completed rental.
 - **Price guidance:** listing forms suggest a starting price using active listings in the category and the item condition. The lender sets the final price.
 - **Admin:** Django admin pages for listings, bookings, condition photos, alerts, reviews, and disputes.
-- **Rental terms acknowledgment:** booking requests record acceptance of the displayed rental terms. This is not a legal liability waiver.
+- **Demo winter-sports risk acknowledgment:** booking requests record acceptance time and a terms version. The draft is for class demonstration only and has not been reviewed for real rentals.
 - **Return deadline:** renters are asked to return gear by 8:00 p.m. local time on the final rental date. The demo displays this rule but does not automatically enforce the cutoff.
-- **Fit details:** lenders can add equipment length, boot size, and optional rider fit guidance to listings. Renters are not asked for measurements. Fit guidance is not a guarantee of suitability.
-- **Snowboard fit estimate:** listing length generates an estimated rider height and weight range; listings can also record the included US boot size.
+- **Equipment-specific details:** snowboard listings use board length, included US snowboard boot size, and the existing approximate board-length fit estimate. Ski listings use ski length, waist width, optional ski boot Mondo size and sole length, and the binding's marked DIN range. Lenders may add skier height and weight guidance; the app does not calculate ski fit or binding settings.
 
 ## Tech stack
 
@@ -168,7 +167,7 @@ Security deposits are not part of the launch plan. The app does not yet provide 
 
 ### Deferred unless PeakShare becomes a real public marketplace
 
-- Draft and review complete marketplace terms and any liability language with qualified counsel and the university. The current acknowledgment is basic rental guidance and should not be represented as a liability waiver.
+- Have the demo winter-sports waiver and complete marketplace terms reviewed by qualified counsel and the university before any real rental or payment. The demo text is not approved for real rentals or minors and does not guarantee legal protection.
 - Finish policy and operational decisions for claims after pickup or lender payout, including how administrators communicate outcomes and handle any refund or transfer recovery. Current tooling records claims and admin review but does not automatically reverse a lender transfer.
 - Configure live payment credentials and the full production operations plan, including paid hosting as needed, backups, monitoring, incident response, and deployment rollback. Do not accept real payments until these items and the applicable terms have been reviewed.
 

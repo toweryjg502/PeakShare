@@ -68,7 +68,7 @@ def booking_request(request, item_pk):
                 booking.renter = request.user
                 booking.total_price = locked_item.daily_price * booking.days
                 booking.agreement_accepted_at = timezone.now()
-                booking.agreement_version = 'rental-terms-2026-11'
+                booking.agreement_version = 'ski-risk-demo-v1'
                 booking.save()
                 BookingAlert.objects.create(
                     recipient=locked_item.owner,
