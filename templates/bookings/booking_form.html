@@ -23,6 +23,7 @@
                 {% if item.boot_size_us %}<p>Included snowboard boot size: US {{ item.boot_size_us }}</p>{% endif %}
                 {% if item.rider_height_min_cm or item.rider_height_max_cm %}<p>Estimated rider height: {{ item.rider_height_min_cm|feet_inches }}–{{ item.rider_height_max_cm|feet_inches }}</p>{% endif %}
                 {% if item.rider_weight_min_lb or item.rider_weight_max_lb %}<p>Estimated rider weight: {{ item.rider_weight_min_lb|default:'—' }}–{{ item.rider_weight_max_lb|default:'—' }} lb</p>{% endif %}
+                <p class="muted">Fit estimate is for guidance only; check the exact board model’s sizing chart.</p>
             {% endif %}
         </div>
     {% endif %}

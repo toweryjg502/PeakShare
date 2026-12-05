@@ -121,20 +121,20 @@ def item_detail(request, pk):
     })
 
 
-def price_suggestion(category, condition, instance=None):
-    """Suggest a transparent category-based starting price, never auto-set it."""
-    prices = Item.objects.filter(category=category, is_active=True)
-    if instance and instance.pk:
-        prices = prices.exclude(pk=instance.pk)
-    average = prices.aggregate(value=Avg('daily_price'))['value']
-    if average is None:
-        return None
-    multiplier = {
-        Item.Condition.LIKE_NEW: 1.10,
-        Item.Condition.GOOD: 1.0,
-        Item.Condition.FAIR: 0.85,
-    }.get(condition, 1.0)
-    return (average * Decimal(str(multiplier))).quantize(Decimal('0.01'))
+def price_suggestion(condition):
+    """Return the class-demo starting price for an item's condition."""
+    return {
+        Item.Condition.FAIR: Decimal('20.00'),
+        Item.Condition.GOOD: Decimal('25.00'),
+        Item.Condition.LIKE_NEW: Decimal('30.00'),
+    }.get(condition, Decimal('25.00'))
+
+
+def price_guidance():
+    return {
+        condition: str(price_suggestion(condition))
+        for condition, _label in Item.Condition.choices
+    }
 
 @verified_required
 def item_create(request):
@@ -150,14 +150,9 @@ def item_create(request):
             return redirect('item_detail', pk=item.pk)
     else:
         form = ItemForm()
-    guidance = {
-        str(row['id']): str(row['average'])
-        for row in Category.objects.annotate(average=Avg('items__daily_price'))
-        .exclude(average__isnull=True).values('id', 'average')
-    }
     return render(request, 'listings/item_form.html', {
         'form': form,
-        'price_guidance': guidance,
+        'price_guidance': price_guidance(),
     })
 
 @verified_required
@@ -180,7 +175,7 @@ def item_edit(request, pk):
         'form': form,
         'heading': f'Edit: {item.title}',
         'submit_label': 'Save Changes',
-        'suggested_price': price_suggestion(item.category, item.condition, item),
+        'price_guidance': price_guidance(),
     })
 
 

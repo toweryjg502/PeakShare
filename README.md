@@ -34,7 +34,7 @@ Lenders can list gear and set availability. Renters can browse listings, request
 - **Rental handoff records:** renter pickup photos and lender return photos are required before both sides can confirm each handoff.
 - **Dispute reporting:** participants can flag an issue; the transfer is held for admin review.
 - **Reviews:** renter and lender can review each other after a completed rental.
-- **Price guidance:** listing forms suggest a starting price using active listings in the category and the item condition. The lender sets the final price.
+- **Price guidance:** listing forms suggest $20/day for fair-condition gear, $25/day for good-condition gear, and $30/day for like-new gear. These class-demo guide prices do not restrict the lender's final price.
 - **Admin:** Django admin pages for listings, bookings, condition photos, alerts, reviews, and disputes.
 - **Demo winter-sports risk acknowledgment:** booking requests record acceptance time and a terms version. The draft is for class demonstration only and has not been reviewed for real rentals.
 - **Return deadline:** renters are asked to return gear by 8:00 p.m. local time on the final rental date. The demo displays this rule but does not automatically enforce the cutoff.
