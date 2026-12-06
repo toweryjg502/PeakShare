@@ -6,7 +6,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white)
-![Status](https://img.shields.io/badge/status-early%20development-orange?style=for-the-badge)
+![Status](https://img.shields.io/badge/status-class%20demo-green?style=for-the-badge)
 
 [About](#about) · [Features](#features) · [Tech stack](#tech-stack) · [Get started](#get-started) · [Stripe testing](#test-stripe-checkout) · [Roadmap](#roadmap) · [Team](#team)
 
@@ -14,42 +14,41 @@
 
 ---
 
-> PeakShare is an early-development Information Systems senior project at Appalachian State University. The app is intended for App State students, faculty, and staff. It is not affiliated with or endorsed by Appalachian State University.
+> PeakShare is a semester-long Information Systems project for the Appalachian State University community. This repository supports a deployed class demonstration. PeakShare is a student project and is not affiliated with or endorsed by Appalachian State University.
 
 ## About
 
-Skiing and snowboarding can be expensive, while useful gear often sits unused in closets and storage units. PeakShare is a campus-focused marketplace concept that helps Appalachian State community members rent skis, snowboards, boots, and related winter sports equipment from one another. The project scope is limited to winter sports gear.
+PeakShare is a campus-focused peer-to-peer rental web app for skis and snowboards. Lenders can list equipment and its availability; renters can request dates and coordinate with lenders through booking messages.
 
-Lenders can list gear and set availability. Renters can browse listings, request dates, and pay through a Stripe test-mode checkout flow. The project is being developed as an MVP and is not ready for public, live-payment use.
+The app is deployed for a class demonstration. Checkout and transfers use Stripe test mode. The site does not take real payments or security deposits and is not ready to operate as a public marketplace.
 
 ## Features
 
-- **Campus accounts:** registration accepts email addresses ending in `@appstate.edu`; the class demo does not verify inbox ownership.
-- **Winter gear listings:** categories, descriptions, daily prices, condition, pickup instructions, photos, equipment length, boot size, and optional rider fit ranges.
-- **Browse and search:** filter by keyword, category, condition, price range, and availability dates; sort by newest, price, or title.
-- **Booking and availability:** date requests, lender approval, blackout dates, and conflict checks.
-- **Booking alerts:** alerts go to the other participant for requests, approvals, messages, photos, and handoff confirmations.
-- **Booking messages:** private text conversations between the renter and lender while the booking is active.
-- **Stripe Connect test flow:** lender onboarding, card checkout, webhook payment updates, and lender transfers after the lender confirms return.
-- **Rental handoff records:** the renter adds a pickup photo and both sides confirm pickup; the lender adds a return photo and confirms receipt.
-- **Dispute reporting:** participants can flag an issue; the transfer is held for admin review.
-- **Reviews:** renter and lender can review each other after a completed rental.
-- **Price guidance:** listing forms suggest $20/day for fair-condition gear, $25/day for good-condition gear, and $30/day for like-new gear. These class-demo guide prices do not restrict the lender's final price.
-- **Admin:** Django admin pages for listings, bookings, condition photos, alerts, reviews, and disputes.
-- **Demo winter-sports risk acknowledgment:** booking requests record acceptance time and a terms version. The draft is for class demonstration only and has not been reviewed for real rentals.
-- **Return deadline:** renters are asked to return gear by 8:00 p.m. local time on the final rental date. The demo displays this rule but does not automatically enforce the cutoff.
-- **Equipment-specific details:** snowboard listings ask for board length and included US snowboard boot size, with an approximate board-length fit estimate. Ski listings ask for ski length and included ski boot Mondo size; the app does not calculate ski fit or binding settings.
+- **Demo accounts:** registration accepts an address ending in `@appstate.edu`. This suffix check does not verify inbox ownership.
+- **Two gear categories:** the demo is limited to skis and snowboards. Lenders can add descriptions, prices, condition, pickup instructions, photos, and equipment-specific details.
+- **Category-specific measurements:** snowboard listings ask for board length and included snowboard boot size in US sizing. Ski listings ask for ski length and included ski boot size in Mondo Point sizing. Snowboard listings may show an approximate rider height and weight range; the app does not calculate ski fit or binding settings.
+- **Browse and availability:** search by keyword and filter by category, condition, price, and dates. Lenders can set blackout dates; the app checks booking date conflicts.
+- **Requests and booking messages:** renters request inclusive dates. Lenders approve or decline requests. Renter and lender can message while the booking is active.
+- **Booking alerts:** participants receive alerts for gear requests, approvals, messages, photos, and pickup or drop-off confirmations. Viewed alerts leave the unread list and remain in alert history.
+- **Stripe Connect test flow:** lender onboarding, test checkout, webhook payment updates, and a 90% test transfer to the lender's Stripe balance after return confirmation. The platform share is 10% before Stripe fees.
+- **Pickup and return records:** the renter adds the pickup photo and both participants confirm pickup. The lender adds the return photo and confirms receipt.
+- **Issues and administration:** participants can flag an issue. Django admin provides booking and payment status, condition photos, dispute review fields, and full-refund retry or reconciliation.
+- **Role-specific reviews:** renters and lenders can review each other after a completed rental. Lender reviews appear with listings; profile feedback is separated by role.
+- **Suggested starting prices:** $20/day for fair condition, $25/day for good condition, and $30/day for like-new gear. Lenders choose the final price.
+- **Class-demo risk acknowledgment:** the app records the accepted terms version and time. The acknowledgment is an unreviewed draft and does not guarantee legal protection.
+- **Return time:** the site displays an 8:00 p.m. local return time on the final rental date. The demo does not automatically enforce the cutoff.
 
 ## Tech stack
 
 | Area | Technology |
 |---|---|
-| Application | Python, Django |
-| Local database | SQLite |
-| Hosted database option | PostgreSQL through `DATABASE_URL` (for example, Neon) |
-| Payments | Stripe Checkout and Connect |
-| Images | Django file storage and Pillow |
-| Configuration | Environment variables loaded from a local `.env` file |
+| Web application | Python, Django templates, HTML, CSS, and JavaScript |
+| Local development database | SQLite |
+| Deployed database | Neon PostgreSQL |
+| Hosting | Render |
+| Listing and handoff photos | Cloudinary on the deployed demo; local Django storage in development |
+| Test payments and transfers | Stripe Checkout and Connect |
+| Configuration | Environment variables; local development values may be stored in `.env` |
 
 ## Get started
 
@@ -97,19 +96,23 @@ To create a Django admin account, run `python manage.py createsuperuser` and vis
 
 The app uses a local SQLite database unless `DATABASE_URL` is set. A new local database does not include accounts or records from another computer. Keep `.env` and any database credentials private; `.env` is excluded from Git.
 
-## Production configuration (not yet deployed)
+## Current demo deployment
 
-Production settings default to HTTPS redirects and secure session/CSRF cookies when `DEBUG=False`. Before deploying, configure the environment with a strong `SECRET_KEY`, `DEBUG=False`, the production `ALLOWED_HOSTS`, a persistent PostgreSQL `DATABASE_URL`, and the public site origin in `CSRF_TRUSTED_ORIGINS` (include the scheme, such as `https://peakshare.example`). Keep Stripe keys in test mode until payment handling and marketplace terms are approved.
+The class demo is hosted at [peakshare-demo.onrender.com](https://peakshare-demo.onrender.com/). Render serves the Django app, Neon stores database records, Cloudinary stores uploaded photos, and Stripe remains in test mode. The deployed site does not send email or verify inbox ownership. Registration only checks that the address ends in `@appstate.edu`.
 
-The class demo uses an `@appstate.edu` address suffix check and does not send or verify email. This is a demo eligibility rule, not proof of inbox ownership. A public launch would need an email provider and an authenticated sender domain; Render Free blocks outbound SMTP ports. Configure persistent `MEDIA_ROOT` storage before launch; user-uploaded photos must survive application restarts and deployments. Set `STATIC_ROOT` and run `python manage.py collectstatic` as part of deployment.
+The repository includes a `render.yaml` Blueprint for the class-demo service. The deployed environment uses a PostgreSQL `DATABASE_URL`, a `CLOUDINARY_URL`, Django settings such as `SECRET_KEY` and `ALLOWED_HOSTS`, and Stripe test keys plus a webhook signing secret. Keep all credentials in the hosting provider's environment settings. Never commit them to GitHub.
 
-`SECURE_HSTS_SECONDS` defaults to `0`. Enable HSTS only after HTTPS works reliably for the production domain; use `SECURE_HSTS_INCLUDE_SUBDOMAINS` or `SECURE_HSTS_PRELOAD` only after confirming every affected host is HTTPS-ready. Set `TRUST_PROXY_SSL_HEADER=True` only when the trusted reverse proxy overwrites `X-Forwarded-Proto`. Run `python manage.py check --deploy` against the actual production environment before launch.
+The demo uses Cloudinary for uploaded media so listing and handoff photos are stored outside Render's application filesystem. The first request after an idle period may take longer while the hosted service wakes.
 
-## Deploy the class demo to Render
+## Public-launch work (deferred)
 
-The repository includes a `render.yaml` Blueprint for a free Django web service. In Render, create a **Blueprint** from the GitHub repository containing this file and provide the Neon `DATABASE_URL` and Cloudinary `CLOUDINARY_URL` when prompted. After deployment, set `STRIPE_PUBLISHABLE_KEY` and `STRIPE_SECRET_KEY` to test-mode values in the service's Environment settings. Create a test-mode Stripe webhook for `https://<your-service>.onrender.com/bookings/stripe/webhook/` with the events listed in the Stripe testing instructions above, then add its `whsec_...` signing secret as `STRIPE_WEBHOOK_SECRET` in Render. Registration checks that the address ends in `@appstate.edu` for the class demo.
+The deployed app is a class demonstration, not a production-ready rental marketplace. Before any public launch or real payment, the team would need to:
 
-When `CLOUDINARY_URL` is set, listing and handoff photos use Cloudinary; local development without that variable continues to use local media storage. Render's free service uses an ephemeral filesystem, so do not use local media storage on Render. The first request after the service has been idle can also take about a minute because the free instance sleeps.
+- Configure a real email provider and authenticate a sender domain before claiming to verify inbox ownership.
+- Have complete marketplace terms and the winter-sports risk acknowledgment reviewed by qualified counsel and the university.
+- Define and operate procedures for disputes, refunds, and claims after pickup or lender payout. The app can hold a transfer before it is sent and supports refund retry or reconciliation, but it does not automatically reverse a lender transfer already sent.
+- Prepare production operations, including database backups, monitoring, incident response, secure configuration, and deployment rollback.
+- Complete a production readiness review before changing Stripe from test mode. Security deposits are not part of the class-demo scope.
 
 ## Test Stripe checkout
 
@@ -138,42 +141,45 @@ Stripe checkout is optional for running the site. Use test-mode credentials only
 5. Use two accounts registered with `@appstate.edu` addresses. The lender must finish Stripe Connect payout setup. The lender approves a booking; the renter selects **Pay now**.
 6. Use a Stripe test card such as `4242 4242 4242 4242`, with any future expiry and any three-digit CVC.
 
-The current test flow charges the rental amount at checkout. A renter or lender can cancel before pickup; for paid bookings, PeakShare requests a full Stripe refund and updates the booking when Stripe confirms it. After both participants confirm pickup and the lender confirms receipt of the returned gear, the app attempts to transfer 90% of the rental amount to the lender's Stripe balance; the platform retains 10% before Stripe processing fees. The transfer is held if a participant flags a dispute. Refunds after pickup or lender payout are exceptional admin matters, not part of the normal cancellation flow. Test payouts and checkout do not mean the flow is ready for live payments.
+The test flow charges the rental amount after lender approval. Before pickup, either participant can cancel; the app requests a full Stripe refund and updates the booking when Stripe confirms it. An administrator can retry or reconcile a full refund from Django admin. After both participants confirm pickup and the lender confirms return, the app attempts to transfer 90% of the rental amount to the lender's Stripe balance. The platform share is 10% before Stripe fees; Stripe handles any later bank payout on the lender's account schedule.
 
-Security deposits are not part of the launch plan. The app does not yet provide complete refund, cancellation, or dispute-resolution workflows. Do not use live payment keys or accept real payments until payment handling and the applicable marketplace terms have been reviewed and completed.
+An issue can hold a transfer before it is sent, and administrators can record a dispute review and resolution. If the transfer has already been sent, PeakShare does not automatically reverse it. The lender can retry a failed transfer after return. All of these payment flows use Stripe test mode for the class demo. No real charges or security deposits are used.
 
 ## Roadmap
 
 ### Built
 
 - Registration restricted to `@appstate.edu` address suffixes
-- Listings, listing photos, and category browsing
+- Ski and snowboard listings, listing photos, and category browsing
 - Booking requests, availability calendars, and blackout dates
 - Search, filters, and sorting
+- Active-booking messages and booking alerts with unread state and history
 - Stripe test checkout, Connect onboarding, webhook payment updates, and delayed lender transfer
-- Pickup and return photo records with two-party confirmation
-- Dispute flagging and admin review
-- Dual-sided reviews and category-based price suggestions
+- Pickup photo and two-party pickup confirmation; lender return photo and receipt confirmation
+- Dispute flagging, admin review, and role-specific renter and lender reviews
+- Condition-based suggested starting prices
 
 ### Demo readiness checklist
 
 - [x] Deploy the demo to Render with Neon, HTTPS, and static files configured.
-- [ ] Confirm `CLOUDINARY_URL` is set in Render and that a listing photo displays after upload.
+- [x] Store listing and handoff photos with Cloudinary on the deployed demo.
 - [x] Keep Stripe in test mode and configure the public test webhook endpoint.
 - [x] Complete Stripe Connect test onboarding.
 - [x] Allow demo accounts with an `@appstate.edu` address suffix; this does not verify inbox ownership.
-- [ ] Test checkout and webhook delivery, cancellation/refund, pickup/return, dispute review, and test payout without moving real money.
-- [ ] Create snowboard and ski listings plus renter/lender demo accounts, then rehearse the full journey before presenting. The migration seeds only the Snowboards and Skis categories for this demo.
+- [x] Complete an end-to-end test rental transaction without moving real money.
+- [x] Check the site layout on a phone.
+- [ ] Before presenting, confirm that demo accounts and sample ski and snowboard listings are ready, then rehearse the renter and lender roles.
 
 ### Deferred unless PeakShare becomes a real public marketplace
 
-- Have the demo winter-sports waiver and complete marketplace terms reviewed by qualified counsel and the university before any real rental or payment. The demo text is not approved for real rentals or minors and does not guarantee legal protection.
-- Finish policy and operational decisions for claims after pickup or lender payout, including how administrators communicate outcomes and handle any refund or transfer recovery. Current tooling records claims and admin review but does not automatically reverse a lender transfer.
-- Configure live payment credentials and the full production operations plan, including paid hosting as needed, backups, monitoring, incident response, and deployment rollback. Do not accept real payments until these items and the applicable terms have been reviewed.
+- Add real email delivery and inbox verification using an authenticated sender domain.
+- Obtain qualified review of complete marketplace terms and the winter-sports risk acknowledgment.
+- Complete the operational policy for claims and payment recovery after pickup or lender payout.
+- Prepare production hosting, backups, monitoring, incident response, and deployment rollback before using live payment credentials.
 
 ### Out of scope for the current MVP
 
-Real-time chat, native push notifications, and machine-learning-based pricing.
+WebSocket-based live chat, native push notifications, machine-learning-based pricing, and a native mobile app. Booking messages are available for active rentals.
 
 ## Team
 
@@ -186,4 +192,4 @@ Appalachian State University · Walker College of Business · Fall 2026
 
 ---
 
-<sub>PeakShare is a student project and is not officially affiliated with or endorsed by Appalachian State University. Listing, rental, payment, and liability terms require review before public launch.</sub>
+<sub>PeakShare is a student project and is not officially affiliated with or endorsed by Appalachian State University. The class demo uses Stripe test mode, does not verify email inbox ownership, and is not approved for real rentals or payments.</sub>
