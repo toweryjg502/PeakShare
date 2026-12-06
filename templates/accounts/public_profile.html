@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile_user.first_name|default:profile_user.username }} · Community profile{% endblock %}
+{% block content %}
+<p><a href="{% url 'item_list' %}">&larr; Back to browse</a></p>
+<h1>{{ profile_user.first_name|default:profile_user.username }}</h1>
+<p class="muted">PeakShare community member</p>
+
+<section class="card" aria-labelledby="renter-reviews-heading">
+    <h2 id="renter-reviews-heading">Reviews as a renter</h2>
+    {% if renter_summary.count %}
+        <p><strong>{{ renter_summary.average|floatformat:1 }}/5</strong> average · {{ renter_summary.count }} review{{ renter_summary.count|pluralize }}</p>
+        {% for review in renter_reviews %}
+            <article class="review">
+                <p><strong>{{ review.rating }}/5</strong> · {{ review.created_at|date:'M j, Y' }}</p>
+                <p class="muted">Rental: {{ review.booking.item.title }}</p>
+                {% if review.comment %}<p>{{ review.comment|linebreaksbr }}</p>{% endif %}
+            </article>
+        {% endfor %}
+    {% else %}
+        <p class="muted">No reviews received as a renter yet.</p>
+    {% endif %}
+</section>
+
+<section class="card" aria-labelledby="lender-reviews-heading">
+    <h2 id="lender-reviews-heading">Reviews as a lender</h2>
+    {% if lender_summary.count %}
+        <p><strong>{{ lender_summary.average|floatformat:1 }}/5</strong> average · {{ lender_summary.count }} review{{ lender_summary.count|pluralize }}</p>
+        {% for review in lender_reviews %}
+            <article class="review">
+                <p><strong>{{ review.rating }}/5</strong> · {{ review.created_at|date:'M j, Y' }}</p>
+                <p class="muted">Rental: {{ review.booking.item.title }}</p>
+                {% if review.comment %}<p>{{ review.comment|linebreaksbr }}</p>{% endif %}
+            </article>
+        {% endfor %}
+    {% else %}
+        <p class="muted">No reviews received as a lender yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

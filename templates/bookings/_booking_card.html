@@ -2,7 +2,7 @@
     <p>
         <a href="{% url 'item_detail' b.item.pk %}">{{ b.item.title }}</a>
         {% if role == 'lender' %}
-            requested by {{ b.renter.first_name|default:b.renter.username }}
+            requested by <a href="{% url 'public_profile' b.renter.pk %}">{{ b.renter.first_name|default:b.renter.username }}</a>
         {% endif %}
     </p>
     <p>{{ b.start_date }} to {{ b.end_date }}

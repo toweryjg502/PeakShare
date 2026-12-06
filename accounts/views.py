@@ -3,11 +3,13 @@ import logging
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect, render
+from django.db.models import Avg, Count
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from listings.models import Item
+from .models import CustomUser
 
 from . import stripe_connect
 from .decorators import verified_required
@@ -48,6 +50,26 @@ def profile_view(request):
         'my_listings': items,
         'lender_reviews': lender_reviews,
         'renter_reviews': renter_reviews,
+    })
+
+
+@login_required
+def public_profile_view(request, user_id):
+    """Show community members role-separated feedback without exposing private account data."""
+    profile_user = get_object_or_404(CustomUser, pk=user_id, is_active=True)
+    received = profile_user.received_reviews.filter(reviewer__isnull=False)
+    lender_reviews = received.filter(
+        booking__item__owner_id=profile_user.pk,
+    ).select_related('reviewer', 'booking', 'booking__item').order_by('-created_at')
+    renter_reviews = received.filter(
+        booking__renter_id=profile_user.pk,
+    ).select_related('reviewer', 'booking', 'booking__item').order_by('-created_at')
+    return render(request, 'accounts/public_profile.html', {
+        'profile_user': profile_user,
+        'lender_reviews': lender_reviews,
+        'renter_reviews': renter_reviews,
+        'lender_summary': lender_reviews.aggregate(average=Avg('rating'), count=Count('id')),
+        'renter_summary': renter_reviews.aggregate(average=Avg('rating'), count=Count('id')),
     })
 
 

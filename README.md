@@ -33,7 +33,7 @@ The app is deployed for a class demonstration. Checkout and transfers use Stripe
 - **Stripe Connect test flow:** lender onboarding, test checkout, webhook payment updates, and a 90% test transfer to the lender's Stripe balance after return confirmation. The platform share is 10% before Stripe fees.
 - **Pickup and return records:** the renter adds the pickup photo and both participants confirm pickup. The lender adds the return photo and confirms receipt.
 - **Issues and administration:** participants can flag an issue. Django admin provides booking and payment status, condition photos, dispute review fields, and full-refund retry or reconciliation.
-- **Role-specific reviews:** renters and lenders can review each other after a completed rental. Lender reviews appear with listings; profile feedback is separated by role.
+- **Role-specific reviews and community profiles:** renters and lenders can review each other after a completed rental. Signed-in users can open a member profile from a listing or rental request and see separate renter and lender feedback without seeing private account details.
 - **Suggested starting prices:** $20/day for fair condition, $25/day for good condition, and $30/day for like-new gear. Lenders choose the final price.
 - **Class-demo risk acknowledgment:** the app records the accepted terms version and time. The acknowledgment is an unreviewed draft and does not guarantee legal protection.
 - **Return time:** the site displays an 8:00 p.m. local return time on the final rental date. The demo does not automatically enforce the cutoff.

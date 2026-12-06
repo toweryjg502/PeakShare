@@ -55,7 +55,7 @@
         <p class="muted">Fit estimate is for guidance only; check the exact board model’s sizing chart.</p>
         {% endif %}
     {% endif %}
-    <p><strong>Lender:</strong> {{ item.owner.first_name|default:item.owner.username }}</p>
+    <p><strong>Lender:</strong> <a href="{% url 'public_profile' item.owner.pk %}">{{ item.owner.first_name|default:item.owner.username }}</a></p>
 </div>
 
 <div class="card">
