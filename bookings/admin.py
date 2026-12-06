@@ -45,6 +45,22 @@ class ConditionPhotoInline(admin.TabularInline):
         )
 
 
+class NeedsReviewFilter(admin.SimpleListFilter):
+    title = 'review queue'
+    parameter_name = 'review_queue'
+
+    def lookups(self, request, model_admin):
+        return (('needs_review', 'Needs review'),)
+
+    def queryset(self, request, queryset):
+        if self.value() == 'needs_review':
+            return queryset.filter(dispute_review_status__in=(
+                Booking.DisputeReviewStatus.OPEN,
+                Booking.DisputeReviewStatus.IN_REVIEW,
+            ))
+        return queryset
+
+
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
     form = BookingAdminForm
@@ -58,7 +74,10 @@ class BookingAdmin(admin.ModelAdmin):
         'dispute_review_status', 'dispute_resolved_at', 'dispute_resolved_by',
         'dispute_summary',
     )
-    list_filter = ('status', 'payment_status', 'rental_status', 'payout_status', 'cancelled_at')
+    list_filter = (
+        NeedsReviewFilter, 'dispute_review_status', 'status', 'payment_status',
+        'rental_status', 'payout_status', 'cancelled_at',
+    )
     search_fields = (
         'item__title', 'renter__username', 'dispute_reason',
         'cancellation_reason', 'stripe_refund_id',
