@@ -6,7 +6,7 @@
 
 <div class="card form-card">
     <h1>Request: {{ item.title }}</h1>
-    <p class="muted">${{ item.daily_price }}/day. Dates are inclusive, up to {{ max_days }} days.
+    <p class="muted">${{ item.daily_price }}/day. Dates are inclusive, up to {{ max_days }} days. For a one-day rental, choose the same date for both fields; you’ll be charged one day.
        Return the gear by 8:00 p.m. local time on the final date. The lender must approve your request. No payment is taken yet.</p>
     {% if item.equipment_length_cm or item.boot_size_us or item.ski_boot_size_mondo or item.rider_height_min_cm or item.rider_height_max_cm or item.rider_weight_min_lb or item.rider_weight_max_lb %}
         <div class="card"><h2>Listing fit details</h2>

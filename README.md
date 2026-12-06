@@ -29,7 +29,7 @@ The app is deployed for a class demonstration. Checkout and transfers use Stripe
 - **Category-specific measurements:** snowboard listings ask for board length and included snowboard boot size in US sizing. Ski listings ask for ski length and included ski boot size in Mondo Point sizing. Snowboard listings may show an approximate rider height and weight range; the app does not calculate ski fit or binding settings.
 - **Browse and availability:** search by keyword and filter by category, condition, price, and dates. Lenders can set blackout dates; the app checks booking date conflicts.
 - **Requests and booking messages:** renters request inclusive dates. Lenders approve or decline requests. Renter and lender can message while the booking is active.
-- **Booking alerts:** participants receive alerts for gear requests, approvals, messages, photos, and pickup or drop-off confirmations. Viewed alerts leave the unread list and remain in alert history.
+- **Booking alerts:** participants receive alerts for gear requests, approvals, declined requests, messages, photos, and pickup or drop-off confirmations. Viewed alerts leave the unread list and remain in alert history.
 - **Stripe Connect test flow:** lender onboarding, test checkout, webhook payment updates, and a 90% test transfer to the lender's Stripe balance after return confirmation. The platform share is 10% before Stripe fees.
 - **Pickup and return records:** the renter adds the pickup photo and both participants confirm pickup. The lender adds the return photo and confirms receipt.
 - **Issues and administration:** participants can flag an issue. Django admin provides booking and payment status, condition photos, dispute review fields, and full-refund retry or reconciliation.

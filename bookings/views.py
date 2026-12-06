@@ -206,6 +206,8 @@ def booking_alert_open(request, alert_pk):
             f"{reverse('my_bookings')}?open_messages={alert.booking_id}"
             f"#messages-{alert.booking_id}"
         )
+    if alert.kind == BookingAlert.Kind.REQUEST_DECLINED:
+        return redirect('booking_alert_list')
     return redirect(f"{reverse('my_bookings')}#booking-{alert.booking_id}")
 
 
@@ -783,6 +785,12 @@ def booking_action(request, pk, action):
             else:
                 booking.status = Booking.Status.DECLINED
                 booking.save(update_fields=['status', 'updated_at'])
+                BookingAlert.objects.create(
+                    recipient=booking.renter,
+                    booking=booking,
+                    kind=BookingAlert.Kind.REQUEST_DECLINED,
+                    message=f'The lender declined your request for {booking.item.title}.',
+                )
                 messages.success(request, 'Request declined.')
 
         else:  # cancel

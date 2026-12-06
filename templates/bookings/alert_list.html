@@ -12,7 +12,7 @@
         </p>
         <form method="post" action="{% url 'booking_alert_open' alert.pk %}">
             {% csrf_token %}
-            <button type="submit">Review booking</button>
+            <button type="submit">{% if alert.kind == 'request_declined' %}View alert{% else %}Review booking{% endif %}</button>
         </form>
         {% if alert.read_at %}<p class="muted">Read {{ alert.read_at|date:'M j, Y g:i A' }}</p>{% else %}<p class="muted">Unread</p>{% endif %}
     </div>

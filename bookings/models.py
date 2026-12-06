@@ -174,6 +174,7 @@ class BookingAlert(models.Model):
         MESSAGE = 'message', 'New message'
         GEAR_REQUESTED = 'gear_requested', 'Gear requested'
         REQUEST_APPROVED = 'request_approved', 'Request approved'
+        REQUEST_DECLINED = 'request_declined', 'Request declined'
         PICKUP_CONFIRMED = 'pickup_confirmed', 'Pickup confirmed'
         DROPOFF_CONFIRMED = 'dropoff_confirmed', 'Drop-off confirmed'
         PICKUP_PHOTO = 'pickup_photo', 'Pickup photo added'
