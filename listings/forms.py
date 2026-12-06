@@ -15,6 +15,45 @@ def validate_photo_sizes(photos):
             )
 
 
+def configure_equipment_fields(form):
+    category = getattr(form.instance, 'category', None)
+    if category and category.slug == 'skis':
+        form.fields['equipment_length_cm'].label = 'Ski length (cm)'
+        form.fields['equipment_length_cm'].help_text = 'Enter the ski length in centimeters.'
+    elif category and category.slug == 'snowboards':
+        form.fields['equipment_length_cm'].label = 'Snowboard length (cm)'
+        form.fields['equipment_length_cm'].help_text = 'Enter the snowboard length in centimeters.'
+    form.fields['boot_size_us'].widget.attrs['data-board-field'] = 'true'
+    form.fields['ski_boot_size_mondo'].widget.attrs['data-ski-field'] = 'true'
+    for name in ('rider_height_min_cm', 'rider_height_max_cm',
+                 'rider_weight_min_lb', 'rider_weight_max_lb'):
+        form.fields[name].widget = forms.HiddenInput()
+
+
+def clean_equipment_fields(cleaned):
+    category = cleaned.get('category')
+    category_slug = category.slug if category else ''
+    fit_fields = (
+        'rider_height_min_cm', 'rider_height_max_cm',
+        'rider_weight_min_lb', 'rider_weight_max_lb',
+    )
+    if category_slug == 'snowboards':
+        estimate = estimate_snowboard_fit(cleaned.get('equipment_length_cm'))
+        for name, key in zip(fit_fields, (
+            'height_min_cm', 'height_max_cm', 'weight_min_lb', 'weight_max_lb',
+        )):
+            cleaned[name] = estimate[key] if estimate else None
+        cleaned['ski_boot_size_mondo'] = None
+    elif category_slug == 'skis':
+        for name in fit_fields:
+            cleaned[name] = None
+        cleaned['boot_size_us'] = None
+    else:
+        for name in (*fit_fields, 'ski_boot_size_mondo', 'boot_size_us'):
+            cleaned[name] = None
+    return cleaned
+
+
 class MultipleFileInput(forms.ClearableFileInput):
     allow_multiple_selected = True
 
@@ -75,46 +114,11 @@ class ItemForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        category = getattr(self.instance, 'category', None)
-        if category and category.slug == 'skis':
-            self.fields['equipment_length_cm'].label = 'Ski length (cm)'
-        elif category and category.slug == 'snowboards':
-            self.fields['equipment_length_cm'].label = 'Snowboard length (cm)'
-        for name in ('boot_size_us',):
-            self.fields[name].widget.attrs['data-board-field'] = 'true'
-        for name in ('ski_boot_size_mondo',):
-            self.fields[name].widget.attrs['data-ski-field'] = 'true'
-        for name in ('rider_height_min_cm', 'rider_height_max_cm',
-                     'rider_weight_min_lb', 'rider_weight_max_lb'):
-            self.fields[name].widget = forms.HiddenInput()
+        configure_equipment_fields(self)
 
     def clean(self):
         cleaned = super().clean()
-        category = cleaned.get('category')
-        category_slug = category.slug if category else ''
-        if category_slug == 'snowboards':
-            estimate = estimate_snowboard_fit(cleaned.get('equipment_length_cm'))
-            if estimate:
-                cleaned['rider_height_min_cm'] = estimate['height_min_cm']
-                cleaned['rider_height_max_cm'] = estimate['height_max_cm']
-                cleaned['rider_weight_min_lb'] = estimate['weight_min_lb']
-                cleaned['rider_weight_max_lb'] = estimate['weight_max_lb']
-            else:
-                for name in ('rider_height_min_cm', 'rider_height_max_cm',
-                             'rider_weight_min_lb', 'rider_weight_max_lb'):
-                    cleaned[name] = None
-            cleaned['ski_boot_size_mondo'] = None
-        elif category_slug == 'skis':
-            for name in ('rider_height_min_cm', 'rider_height_max_cm',
-                         'rider_weight_min_lb', 'rider_weight_max_lb'):
-                cleaned[name] = None
-            cleaned['boot_size_us'] = None
-        else:
-            for name in ('rider_height_min_cm', 'rider_height_max_cm',
-                         'rider_weight_min_lb', 'rider_weight_max_lb', 'ski_boot_size_mondo',
-                         'boot_size_us'):
-                cleaned[name] = None
-        return cleaned
+        return clean_equipment_fields(cleaned)
 
     def clean_photos(self):
         photos = self.cleaned_data['photos']
@@ -151,11 +155,13 @@ class ItemEditForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        configure_equipment_fields(self)
         # Only this listing's own photos can be removed
         self.fields['remove_photos'].queryset = self.instance.photos.all()
 
     def clean(self):
         cleaned = super().clean()
+        cleaned = clean_equipment_fields(cleaned)
         if 'new_photos' in cleaned and 'remove_photos' in cleaned:
             remaining = (
                 self.instance.photos.count()

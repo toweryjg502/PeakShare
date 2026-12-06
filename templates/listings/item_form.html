@@ -34,7 +34,7 @@
         const lengthLabel = document.querySelector('label[for="id_equipment_length_cm"]');
         if (lengthLabel) lengthLabel.textContent = `${isSki ? 'Ski length' : isSnowboard ? 'Snowboard length' : 'Equipment length'} (cm):`;
         if (isSki) {
-            output.textContent = 'For skis, enter any lender-provided height and weight guidance. Check the exact ski model’s manufacturer chart; this app does not calculate ski fit or binding settings.';
+            output.textContent = 'Check ski sizing against the exact model’s manufacturer chart. Have a qualified ski technician verify boot and binding compatibility and settings. PeakShare does not calculate ski fit.';
             return;
         }
         if (!isSnowboard) {
