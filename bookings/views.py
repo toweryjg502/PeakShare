@@ -180,7 +180,7 @@ def booking_alert_list(request):
     ).update(read_at=timezone.now())
     alerts = BookingAlert.objects.filter(recipient=request.user).select_related(
         'booking', 'booking__item'
-    ).order_by(F('read_at').asc(nulls_first=True), '-created_at', '-id')
+    ).order_by('-created_at', '-id')
     return render(request, 'bookings/alert_list.html', {'alerts': alerts})
 
 
